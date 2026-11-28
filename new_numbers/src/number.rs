@@ -65,8 +65,3 @@ pub enum Number {
     Complex(NumberElement),
     Matrix(NumberElementMatrix),
 }
-impl Default for ComplexType {
-    fn default() -> Self {
-        Self::Arbitrary(512)
-    }
-}
