@@ -1,4 +1,4 @@
-use std::ops::Add;
+use core::ops::Add;
 use std::simd::Simd;
 #[derive(Copy, Clone, PartialEq, Default, Debug)]
 pub struct Units<T> {

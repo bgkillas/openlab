@@ -2,7 +2,7 @@ use crate::number::{
     ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberElement, NumberElementMatrix,
     RationalElement, RationalElementMatrix,
 };
-use std::ops::Add;
+use core::ops::Add;
 impl Default for ComplexType {
     fn default() -> Self {
         Self::Arbitrary(512)
@@ -54,7 +54,7 @@ impl Add<Self> for RationalElement {
     type Output = Option<Self>;
     fn add(self, rhs: Self) -> Self::Output {
         match (self, rhs) {
-            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
+            (Self::Arbitrary(a), Self::Arbitrary(b)) => Some(Self::Arbitrary(a + b)),
             (Self::U128(a), Self::U128(b)) => (a + b).map(Self::U128),
             (Self::U64(a), Self::U64(b)) => (a + b).map(Self::U64),
             (Self::U32(a), Self::U32(b)) => (a + b).map(Self::U32),
@@ -65,12 +65,14 @@ impl Add<Self> for RationalElement {
 impl Add<Self> for ComplexElementMatrix {
     type Output = Option<Self>;
     fn add(self, rhs: Self) -> Self::Output {
+        _ = rhs;
         todo!();
     }
 }
 impl Add<Self> for RationalElementMatrix {
     type Output = Option<Self>;
     fn add(self, rhs: Self) -> Self::Output {
+        _ = rhs;
         todo!();
     }
 }

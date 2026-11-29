@@ -1,6 +1,8 @@
+use crate::complex::def::Complex;
 use crate::float::arbitrary::BigFloat;
+use crate::fraction::def::Fraction;
+use crate::matrix::dense::Matrix;
 use crate::units::Units;
-use fraction::GenericFraction;
 use malachite::Rational;
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum ComplexType {
@@ -29,17 +31,17 @@ pub enum NumberElement {
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum ComplexElement {
-    Arbitrary(Units<BigFloat>),
-    F128(!),
-    F64(Units<f64>),
-    F32(Units<f32>),
+    Arbitrary(Units<Complex<BigFloat>>),
+    F128(Units<Complex<f128>>),
+    F64(Units<Complex<f64>>),
+    F32(Units<Complex<f32>>),
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum RationalElement {
-    Arbitrary(Units<Rational>),
-    U128(Units<GenericFraction<u128>>),
-    U64(Units<GenericFraction<u64>>),
-    U32(Units<GenericFraction<u32>>),
+    Arbitrary(Rational),
+    U128(Fraction<u128>),
+    U64(Fraction<u64>),
+    U32(Fraction<u32>),
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum NumberElementMatrix {
@@ -48,17 +50,17 @@ pub enum NumberElementMatrix {
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum ComplexElementMatrix {
-    Arbitrary(!),
-    F128(!),
-    F64(!),
-    F32(!),
+    Arbitrary(Matrix<Units<Complex<BigFloat>>>),
+    F128(Matrix<Units<Complex<f128>>>),
+    F64(Matrix<Units<Complex<f64>>>),
+    F32(Matrix<Units<Complex<f32>>>),
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum RationalElementMatrix {
-    Arbitrary(!),
-    U128(!),
-    U64(!),
-    U32(!),
+    Arbitrary(Matrix<Rational>),
+    U128(Matrix<Fraction<u128>>),
+    U64(Matrix<Fraction<u64>>),
+    U32(Matrix<Fraction<u32>>),
 }
 #[derive(Clone, PartialEq, Debug)]
 pub enum Number {
