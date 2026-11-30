@@ -65,14 +65,24 @@ impl Add<Self> for RationalElement {
 impl Add<Self> for ComplexElementMatrix {
     type Output = Option<Self>;
     fn add(self, rhs: Self) -> Self::Output {
-        _ = rhs;
-        todo!();
+        match (self, rhs) {
+            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
+            (Self::F128(_), Self::F128(_)) => todo!(),
+            (Self::F64(a), Self::F64(b)) => (a + b).map(Self::F64),
+            (Self::F32(a), Self::F32(b)) => (a + b).map(Self::F32),
+            _ => None,
+        }
     }
 }
 impl Add<Self> for RationalElementMatrix {
     type Output = Option<Self>;
     fn add(self, rhs: Self) -> Self::Output {
-        _ = rhs;
-        todo!();
+        match (self, rhs) {
+            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
+            (Self::U128(a), Self::U128(b)) => (a + b).map(Self::U128),
+            (Self::U64(a), Self::U64(b)) => (a + b).map(Self::U64),
+            (Self::U32(a), Self::U32(b)) => (a + b).map(Self::U32),
+            _ => None,
+        }
     }
 }
