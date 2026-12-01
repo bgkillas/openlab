@@ -1,4 +1,4 @@
-use crate::operations::add_checked::CheckedAddAssign;
+use crate::operations::checked::CheckedAddAssign;
 use core::ops::Add;
 use core::ops::AddAssign;
 use std::simd::Simd;

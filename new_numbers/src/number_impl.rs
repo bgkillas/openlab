@@ -8,81 +8,88 @@ impl Default for ComplexType {
         Self::Arbitrary(512)
     }
 }
-impl Add<Self> for Number {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Complex(a), Self::Complex(b)) => (a + b).map(Self::Complex),
-            (Self::Matrix(a), Self::Matrix(b)) => (a + b).map(Self::Matrix),
-            _ => None,
+macro_rules! impl_operator {
+    ($tr:ident, $f:ident) => {
+        impl $tr<Self> for Number {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
+                    (Self::Matrix(a), Self::Matrix(b)) => $tr::$f(a, b).map(Self::Matrix),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for NumberElement {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Complex(a), Self::Complex(b)) => (a + b).map(Self::Complex),
-            (Self::Rational(a), Self::Rational(b)) => (a + b).map(Self::Rational),
-            _ => None,
+        impl $tr<Self> for NumberElement {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
+                    (Self::Rational(a), Self::Rational(b)) => $tr::$f(a, b).map(Self::Rational),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for NumberElementMatrix {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Complex(a), Self::Complex(b)) => (a + b).map(Self::Complex),
-            (Self::Rational(a), Self::Rational(b)) => (a + b).map(Self::Rational),
-            _ => None,
+        impl $tr<Self> for NumberElementMatrix {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
+                    (Self::Rational(a), Self::Rational(b)) => $tr::$f(a, b).map(Self::Rational),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for ComplexElement {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
-            (Self::F128(_), Self::F128(_)) => todo!(),
-            (Self::F64(a), Self::F64(b)) => (a + b).map(Self::F64),
-            (Self::F32(a), Self::F32(b)) => (a + b).map(Self::F32),
-            _ => None,
+        impl $tr<Self> for ComplexElement {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Arbitrary(a), Self::Arbitrary(b)) => $tr::$f(a, b).map(Self::Arbitrary),
+                    (Self::F128(_), Self::F128(_)) => todo!(),
+                    (Self::F64(a), Self::F64(b)) => $tr::$f(a, b).map(Self::F64),
+                    (Self::F32(a), Self::F32(b)) => $tr::$f(a, b).map(Self::F32),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for RationalElement {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Arbitrary(a), Self::Arbitrary(b)) => Some(Self::Arbitrary(a + b)),
-            (Self::U128(a), Self::U128(b)) => (a + b).map(Self::U128),
-            (Self::U64(a), Self::U64(b)) => (a + b).map(Self::U64),
-            (Self::U32(a), Self::U32(b)) => (a + b).map(Self::U32),
-            _ => None,
+        impl $tr<Self> for RationalElement {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Arbitrary(a), Self::Arbitrary(b)) => {
+                        Some(Self::Arbitrary($tr::$f(a, b)))
+                    }
+                    (Self::U128(a), Self::U128(b)) => $tr::$f(a, b).map(Self::U128),
+                    (Self::U64(a), Self::U64(b)) => $tr::$f(a, b).map(Self::U64),
+                    (Self::U32(a), Self::U32(b)) => $tr::$f(a, b).map(Self::U32),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for ComplexElementMatrix {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
-            (Self::F128(_), Self::F128(_)) => todo!(),
-            (Self::F64(a), Self::F64(b)) => (a + b).map(Self::F64),
-            (Self::F32(a), Self::F32(b)) => (a + b).map(Self::F32),
-            _ => None,
+        impl $tr<Self> for ComplexElementMatrix {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Arbitrary(a), Self::Arbitrary(b)) => $tr::$f(a, b).map(Self::Arbitrary),
+                    (Self::F128(_), Self::F128(_)) => todo!(),
+                    (Self::F64(a), Self::F64(b)) => $tr::$f(a, b).map(Self::F64),
+                    (Self::F32(a), Self::F32(b)) => $tr::$f(a, b).map(Self::F32),
+                    _ => None,
+                }
+            }
         }
-    }
-}
-impl Add<Self> for RationalElementMatrix {
-    type Output = Option<Self>;
-    fn add(self, rhs: Self) -> Self::Output {
-        match (self, rhs) {
-            (Self::Arbitrary(a), Self::Arbitrary(b)) => (a + b).map(Self::Arbitrary),
-            (Self::U128(a), Self::U128(b)) => (a + b).map(Self::U128),
-            (Self::U64(a), Self::U64(b)) => (a + b).map(Self::U64),
-            (Self::U32(a), Self::U32(b)) => (a + b).map(Self::U32),
-            _ => None,
+        impl $tr<Self> for RationalElementMatrix {
+            type Output = Option<Self>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                match (self, rhs) {
+                    (Self::Arbitrary(a), Self::Arbitrary(b)) => $tr::$f(a, b).map(Self::Arbitrary),
+                    (Self::U128(a), Self::U128(b)) => $tr::$f(a, b).map(Self::U128),
+                    (Self::U64(a), Self::U64(b)) => $tr::$f(a, b).map(Self::U64),
+                    (Self::U32(a), Self::U32(b)) => $tr::$f(a, b).map(Self::U32),
+                    _ => None,
+                }
+            }
         }
-    }
+    };
 }
+impl_operator!(Add, add);
