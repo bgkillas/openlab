@@ -9,7 +9,6 @@ use fraction::{CheckedAdd, CheckedDiv, CheckedMul, CheckedSub, Integer};
 use malachite::Rational;
 use malachite::base::num::arithmetic::traits::NegAssign;
 use replace_with::replace_with_or_abort;
-
 macro_rules! impl_operator {
     ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $ctr:ident, $cf:ident, $tra:ident, $fa:ident) => {
         impl<T: Integer + Clone + CheckedAdd + CheckedSub + CheckedMul + CheckedDiv> $tr<Self>
