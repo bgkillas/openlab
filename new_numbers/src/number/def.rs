@@ -2,7 +2,7 @@ use crate::complex::def::Complex;
 use crate::float::arbitrary::BigFloat;
 use crate::fraction::def::Fraction;
 use crate::matrix::dense::Matrix;
-use crate::units::Units;
+use crate::units::def::Units;
 use malachite::Rational;
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum ComplexType {

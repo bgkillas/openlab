@@ -52,8 +52,8 @@ impl<T: AddAssign<T>> AddAssign<Self> for Complex<T> {
         self.im += rhs.im;
     }
 }
-impl<'a, T: AddAssign<&'a T>> AddAssign<&'a Self> for Complex<T> {
-    fn add_assign(&mut self, rhs: &'a Self) {
+impl<T: for<'a> AddAssign<&'a T>> AddAssign<&Self> for Complex<T> {
+    fn add_assign(&mut self, rhs: &Self) {
         self.re += &rhs.re;
         self.im += &rhs.im;
     }

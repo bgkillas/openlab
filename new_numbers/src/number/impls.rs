@@ -1,4 +1,4 @@
-use crate::number::{
+use crate::number::def::{
     ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberElement, NumberElementMatrix,
     RationalElement, RationalElementMatrix,
 };

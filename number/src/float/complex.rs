@@ -146,21 +146,21 @@ impl<T: RealImpl> Neg for Complex<T> {
         Self::new(-self.re, -self.im)
     }
 }
-impl<'a, T: RealImpl> Add<&'a Self> for Complex<T> {
+impl<T: RealImpl> Add<&Self> for Complex<T> {
     type Output = Self;
-    fn add(self, rhs: &'a Self) -> Self::Output {
+    fn add(self, rhs: &Self) -> Self::Output {
         Self::new(self.re + rhs.re, self.im + rhs.im)
     }
 }
-impl<'a, T: RealImpl> Sub<&'a Self> for Complex<T> {
+impl<T: RealImpl> Sub<&Self> for Complex<T> {
     type Output = Self;
-    fn sub(self, rhs: &'a Self) -> Self::Output {
+    fn sub(self, rhs: &Self) -> Self::Output {
         Self::new(self.re - rhs.re, self.im - rhs.im)
     }
 }
-impl<'a, T: RealImpl> Mul<&'a Self> for Complex<T> {
+impl<T: RealImpl> Mul<&Self> for Complex<T> {
     type Output = Self;
-    fn mul(self, rhs: &'a Self) -> Self::Output {
+    fn mul(self, rhs: &Self) -> Self::Output {
         let Self { re: a, im: b } = self;
         let Self { re: c, im: d } = rhs;
         let ac = a * c;
@@ -170,9 +170,9 @@ impl<'a, T: RealImpl> Mul<&'a Self> for Complex<T> {
         Self::new(ac - bd, bc + ad)
     }
 }
-impl<'a, T: RealImpl> Div<&'a Self> for Complex<T> {
+impl<T: RealImpl> Div<&Self> for Complex<T> {
     type Output = Self;
-    fn div(self, rhs: &'a Self) -> Self::Output {
+    fn div(self, rhs: &Self) -> Self::Output {
         let Self { re: a, im: b } = self;
         let Self { re: c, im: d } = rhs;
         let ac = a * c;

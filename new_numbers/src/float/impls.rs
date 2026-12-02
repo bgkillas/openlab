@@ -116,9 +116,11 @@ impl AddAssign<Self> for BigFloat {
 }
 impl Neg for BigFloat {
     type Output = Self;
-    fn neg(mut self) -> Self::Output {
-        self.float.neg_assign();
-        self
+    fn neg(self) -> Self::Output {
+        Self {
+            float: -self.float,
+            prec: self.prec,
+        }
     }
 }
 impl NegAssign for BigFloat {
