@@ -394,8 +394,8 @@ macro_rules! impl_operator {
             type Output = Option<RationalElementMatrix>;
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
-                    (RationalElementMatrix::Arbitrary(_), RationalElementMatrix::Arbitrary(_)) => {
-                        todo!()
+                    (RationalElementMatrix::Arbitrary(a), RationalElementMatrix::Arbitrary(b)) => {
+                        $tr::$f(a, b).map(RationalElementMatrix::Arbitrary)
                     }
                     (RationalElementMatrix::U128(a), RationalElementMatrix::U128(b)) => {
                         $tr::$f(a, b).map(RationalElementMatrix::U128)
