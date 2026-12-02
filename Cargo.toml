@@ -34,6 +34,7 @@ dirs = {version = "7.0.0", default-features = false, features = []}
 stacker = {version = "0.1.25", default-features = false, features = []}
 malachite = {version = "0.15.0", default-features = false, features = ["floats", "naturals_and_integers", "rationals", "std"]}
 fraction = {version = "0.17.0", default-features = false, features = []}
+disjoint_impls = {version = "1.4.5", default-features = false, features = []}
 
 criterion = {version = "0.8.2", default-features = false, features = []}
 

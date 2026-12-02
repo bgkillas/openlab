@@ -1,6 +1,7 @@
 use crate::matrix::dense::Matrix;
 use crate::operations::checked::CheckedAddAssign;
 use core::ops::Add;
+use disjoint_impls::disjoint_impls;
 impl<T: for<'a> CheckedAddAssign<&'a T>> Add<Self> for Matrix<T> {
     type Output = Option<Self>;
     fn add(mut self, rhs: Self) -> Self::Output {
@@ -37,14 +38,41 @@ impl<T: for<'a> CheckedAddAssign<&'a T>> Add<Matrix<T>> for &Matrix<T> {
         Some(rhs)
     }
 }
-impl<T, O> Add<Self> for &Matrix<T>
-where
-    for<'a> &'a T: Add<&'a T, Output = O>,
-    Self: AddOpt<Self, O, Output = Option<Matrix<T>>>,
-{
-    type Output = Option<Matrix<T>>;
-    fn add(self, rhs: Self) -> Self::Output {
-        self.add_opt(rhs)
+disjoint_impls! {
+    #[disjoint_impls(remote)]
+    pub trait Add<T> {
+        type Output;
+        fn add(self, rhs: T)-> Self::Output;
+    }
+    impl<'a, T> Add<Self> for &'a Matrix<T>
+    where
+        &'a T: Add<&'a T, Output = Option<T>>,
+    {
+        type Output = Option<Matrix<T>>;
+        fn add(self, rhs: Self) -> Self::Output {
+            if self.dim != rhs.dim {
+                return None;
+            }
+            Matrix::try_collect(
+                self.dim,
+                self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| a + b),
+            )
+        }
+    }
+    impl<'a, T> Add<Self> for &'a Matrix<T>
+    where
+        &'a T: Add<&'a T, Output = T>,
+    {
+        type Output = Option<Matrix<T>>;
+        fn add(self, rhs: Self) -> Self::Output {
+            if self.dim != rhs.dim {
+                return None;
+            }
+            Some(Matrix::collect(
+                self.dim,
+                self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| a + b),
+            ))
+        }
     }
 }
 impl<T: for<'a> CheckedAddAssign<&'a T>> CheckedAddAssign<Self> for Matrix<T> {
@@ -67,39 +95,5 @@ impl<T: for<'a> CheckedAddAssign<&'a T>> CheckedAddAssign<&Self> for Matrix<T> {
             a.checked_add_assign(b)?;
         }
         Some(())
-    }
-}
-trait AddOpt<T, O> {
-    type Output;
-    fn add_opt(self, rhs: T) -> Self::Output;
-}
-impl<T> AddOpt<Self, Option<T>> for &Matrix<T>
-where
-    for<'a> &'a T: Add<&'a T, Output = Option<T>>,
-{
-    type Output = Option<Matrix<T>>;
-    fn add_opt(self, rhs: Self) -> Self::Output {
-        if self.dim != rhs.dim {
-            return None;
-        }
-        Matrix::try_collect(
-            self.dim,
-            self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| a + b),
-        )
-    }
-}
-impl<T> AddOpt<Self, T> for &Matrix<T>
-where
-    for<'a> &'a T: Add<&'a T, Output = T>,
-{
-    type Output = Option<Matrix<T>>;
-    fn add_opt(self, rhs: Self) -> Self::Output {
-        if self.dim != rhs.dim {
-            return None;
-        }
-        Some(Matrix::collect(
-            self.dim,
-            self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| a + b),
-        ))
     }
 }
