@@ -6,7 +6,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-#replace_with = {workspace = true}
+replace_with = {workspace = true}
 #itertools = {workspace = true}
 malachite = {workspace = true}
 fraction = {workspace = true}

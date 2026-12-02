@@ -7,6 +7,9 @@ use core::ops::{Add, Div, Mul, Sub};
 use core::ops::{AddAssign, DivAssign, MulAssign, SubAssign};
 use fraction::{CheckedAdd, CheckedDiv, CheckedMul, CheckedSub, Integer};
 use malachite::Rational;
+use malachite::base::num::arithmetic::traits::NegAssign;
+use replace_with::replace_with_or_abort;
+
 macro_rules! impl_operator {
     ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $ctr:ident, $cf:ident, $tra:ident, $fa:ident) => {
         impl<T: Integer + Clone + CheckedAdd + CheckedSub + CheckedMul + CheckedDiv> $tr<Self>
@@ -75,6 +78,11 @@ impl<T: Integer + Clone> Neg for Fraction<T> {
     type Output = Self;
     fn neg(self) -> Self::Output {
         Self(self.0.neg())
+    }
+}
+impl<T: Integer + Clone> NegAssign for Fraction<T> {
+    fn neg_assign(&mut self) {
+        replace_with_or_abort(self, Neg::neg);
     }
 }
 impl_operator!(
