@@ -9,13 +9,13 @@ use disjoint_impls::disjoint_impls;
 use malachite::base::num::arithmetic::traits::NegAssign;
 macro_rules! impl_add_operators {
     ($tr:ident, $f:ident, $ctra:ident, $cfa:ident) => {
-        impl<T: for<'a> $ctra<&'a T>> $tr<Self> for Matrix<T> {
+        impl<T: $ctra<T>> $tr<Self> for Matrix<T> {
             type Output = Option<Self>;
             fn $f(mut self, rhs: Self) -> Self::Output {
                 if self.dim != rhs.dim {
                     return None;
                 }
-                for (a, b) in self.elems.iter_mut().zip(rhs.elems.iter()) {
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.into_iter()) {
                     $ctra::$cfa(a, b)?;
                 }
                 Some(self)
@@ -70,12 +70,12 @@ macro_rules! impl_add_operators {
                 }
             }
         }
-        impl<T: for<'a> $ctra<&'a T>> $ctra<Self> for Matrix<T> {
+        impl<T: $ctra<T>> $ctra<Self> for Matrix<T> {
             fn $cfa(&mut self, rhs: Self) -> Option<()> {
                 if self.dim != rhs.dim {
                     return None;
                 }
-                for (a, b) in self.elems.iter_mut().zip(rhs.elems.iter()) {
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.into_iter()) {
                     $ctra::$cfa(a, b)?;
                 }
                 Some(())
@@ -94,13 +94,16 @@ macro_rules! impl_add_operators {
         }
     };
 }
-impl<T> Add<Matrix<T>> for &Matrix<T>
-where
-    for<'a> &'a Matrix<T>: Add<&'a Matrix<T>, Output = Option<Matrix<T>>>,
-{
+impl<T: for<'a> CheckedAddAssign<&'a T>> Add<Matrix<T>> for &Matrix<T> {
     type Output = Option<Matrix<T>>;
-    fn add(self, rhs: Matrix<T>) -> Self::Output {
-        Add::add(self, &rhs)
+    fn add(self, mut rhs: Matrix<T>) -> Self::Output {
+        if self.dim != rhs.dim {
+            return None;
+        }
+        for (b, a) in rhs.elems.iter_mut().zip(self.elems.iter()) {
+            b.checked_add_assign(a);
+        }
+        Some(rhs)
     }
 }
 impl<T> Sub<Matrix<T>> for &Matrix<T>
