@@ -2,12 +2,11 @@ use crate::complex::def::Complex;
 use core::ops::Add;
 use core::ops::AddAssign;
 use core::ops::Div;
-use core::ops::DivAssign;
 use core::ops::Mul;
 use core::ops::MulAssign;
 use core::ops::Neg;
 use core::ops::{Sub, SubAssign};
-use malachite::base::num::arithmetic::traits::NegAssign;
+use malachite::base::num::arithmetic::traits::{NegAssign, Reciprocal};
 macro_rules! impl_add_operator {
     ($tr:ident, $f:ident, $tra:ident, $fa:ident) => {
         impl<T: $tr<T, Output = T>> $tr<Self> for Complex<T> {
@@ -66,7 +65,7 @@ macro_rules! impl_add_operator {
         }
     };
 }
-impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<Self> for Complex<T>
+impl<T: Add<T, Output = T> + Sub<T, Output = T> + Mul<T, Output = T>> Mul<Self> for Complex<T>
 where
     for<'a> &'a T: Mul<&'a T, Output = T>,
 {
@@ -74,11 +73,12 @@ where
     fn mul(self, rhs: Self) -> Self::Output {
         Self {
             re: &self.re * &rhs.re - &self.im * &rhs.im,
-            im: &self.re * &rhs.im + &self.im * &rhs.re,
+            im: self.re * rhs.im + self.im * rhs.re,
         }
     }
 }
-impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<&Self> for Complex<T>
+impl<T: Add<T, Output = T> + Sub<T, Output = T> + for<'a> Mul<&'a T, Output = T>> Mul<&Self>
+    for Complex<T>
 where
     for<'a> &'a T: Mul<&'a T, Output = T>,
 {
@@ -86,19 +86,19 @@ where
     fn mul(self, rhs: &Self) -> Self::Output {
         Self {
             re: &self.re * &rhs.re - &self.im * &rhs.im,
-            im: &self.re * &rhs.im + &self.im * &rhs.re,
+            im: self.re * &rhs.im + self.im * &rhs.re,
         }
     }
 }
 impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<Complex<T>> for &Complex<T>
 where
-    for<'a> &'a T: Mul<&'a T, Output = T>,
+    for<'a> &'a T: Mul<&'a T, Output = T> + Mul<T, Output = T>,
 {
     type Output = Complex<T>;
     fn mul(self, rhs: Complex<T>) -> Self::Output {
         Complex {
             re: &self.re * &rhs.re - &self.im * &rhs.im,
-            im: &self.re * &rhs.im + &self.im * &rhs.re,
+            im: &self.re * rhs.im + &self.im * rhs.re,
         }
     }
 }
@@ -116,12 +116,12 @@ where
 }
 impl<T: Add<T, Output = T> + Sub<T, Output = T>> MulAssign<Self> for Complex<T>
 where
-    for<'a> &'a T: Mul<&'a T, Output = T>,
+    for<'a> &'a T: Mul<&'a T, Output = T> + Mul<T, Output = T>,
 {
     fn mul_assign(&mut self, rhs: Self) {
         (self.re, self.im) = (
             &self.re * &rhs.re - &self.im * &rhs.im,
-            &self.re * &rhs.im + &self.im * &rhs.re,
+            &self.re * rhs.im + &self.im * rhs.re,
         );
     }
 }
@@ -136,16 +136,23 @@ where
         );
     }
 }
-impl<T: Add<T, Output = T> + Sub<T, Output = T> + Div<T, Output = T>> Div<Self> for Complex<T>
+impl<
+    T: Add<T, Output = T>
+        + Sub<T, Output = T>
+        + Div<T, Output = T>
+        + Reciprocal<Output = T>
+        + Mul<T, Output = T>
+        + for<'a> Mul<&'a T, Output = T>,
+> Div<Self> for Complex<T>
 where
     for<'a> &'a T: Mul<&'a T, Output = T>,
 {
     type Output = Self;
     fn div(self, rhs: Self) -> Self::Output {
-        let mul = (&rhs.re * &rhs.re + &rhs.im * &rhs.im);
+        let mul = (&rhs.re * &rhs.re + &rhs.im * &rhs.im).reciprocal();
         Self {
-            re: &self.re * &rhs.re - &self.im * &rhs.im,
-            im: &self.re * &rhs.im + &self.im * &rhs.re,
+            re: (&self.re * &rhs.re - &self.im * &rhs.im) * &mul,
+            im: (self.re * rhs.im + self.im * rhs.re) * mul,
         }
     }
 }
