@@ -1,6 +1,4 @@
-use crate::operations::checked::{
-    CheckedAddAssign, CheckedDivAssign, CheckedMulAssign, CheckedSubAssign,
-};
+use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
 use crate::units::def::Units;
 use core::ops::Neg;
 use core::ops::{Add, AddAssign};
@@ -87,22 +85,22 @@ macro_rules! impl_mul_operators {
     ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident) => {
         #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T: $tr<T, Output = T>> $tr<Self> for Units<T> {
-            type Output = Option<Self>;
+            type Output = Self;
             fn $f(self, rhs: Self) -> Self::Output {
-                Some(Self {
+                Self {
                     number: $tr::$f(self.number, rhs.number),
                     units: self.units + rhs.units,
-                })
+                }
             }
         }
         #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T: for<'a> $tr<&'a T, Output = T>> $tr<&Self> for Units<T> {
-            type Output = Option<Self>;
+            type Output = Self;
             fn $f(self, rhs: &Self) -> Self::Output {
-                Some(Self {
+                Self {
                     number: $tr::$f(self.number, &rhs.number),
                     units: self.units + rhs.units,
-                })
+                }
             }
         }
         #[expect(clippy::suspicious_arithmetic_impl)]
@@ -110,12 +108,12 @@ macro_rules! impl_mul_operators {
         where
             for<'a> &'a T: $tr<T, Output = T>,
         {
-            type Output = Option<Units<T>>;
+            type Output = Units<T>;
             fn $f(self, rhs: Units<T>) -> Self::Output {
-                Some(Units {
+                Units {
                     number: $tr::$f(&self.number, rhs.number),
                     units: self.units + rhs.units,
-                })
+                }
             }
         }
         #[expect(clippy::suspicious_arithmetic_impl)]
@@ -123,26 +121,26 @@ macro_rules! impl_mul_operators {
         where
             for<'a> &'a T: $tr<&'a T, Output = T>,
         {
-            type Output = Option<Units<T>>;
+            type Output = Units<T>;
             fn $f(self, rhs: Self) -> Self::Output {
-                Some(Units {
+                Units {
                     number: $tr::$f(&self.number, &rhs.number),
                     units: self.units + rhs.units,
-                })
+                }
             }
         }
-        impl<T: $tra<T>> $ctra<Self> for Units<T> {
-            fn $cfa(&mut self, rhs: Self) -> Option<()> {
+        #[expect(clippy::suspicious_op_assign_impl)]
+        impl<T: $tra<T>> $tra<Self> for Units<T> {
+            fn $fa(&mut self, rhs: Self) {
                 $tra::$fa(&mut self.number, rhs.number);
                 self.units += rhs.units;
-                Some(())
             }
         }
-        impl<T: for<'a> $tra<&'a T>> $ctra<&Self> for Units<T> {
-            fn $cfa(&mut self, rhs: &Self) -> Option<()> {
+        #[expect(clippy::suspicious_op_assign_impl)]
+        impl<T: for<'a> $tra<&'a T>> $tra<&Self> for Units<T> {
+            fn $fa(&mut self, rhs: &Self) {
                 $tra::$fa(&mut self.number, &rhs.number);
                 self.units += rhs.units;
-                Some(())
             }
         }
     };

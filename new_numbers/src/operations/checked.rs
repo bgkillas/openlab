@@ -10,3 +10,13 @@ pub trait CheckedMulAssign<T> {
 pub trait CheckedDivAssign<T> {
     fn checked_div_assign(&mut self, rhs: T) -> Option<()>;
 }
+pub trait CheckedSum<T>: Sized {
+    fn checked_sum<I>(iter: I) -> Option<Self>
+    where
+        I: Iterator<Item = T>;
+}
+pub trait CheckedProduct<T>: Sized {
+    fn checked_product<I>(iter: I) -> Option<Self>
+    where
+        I: Iterator<Item = T>;
+}
