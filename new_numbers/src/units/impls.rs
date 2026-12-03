@@ -8,7 +8,7 @@ use core::ops::{Div, DivAssign, Mul, MulAssign};
 use core::ops::{Sub, SubAssign};
 use malachite::base::num::arithmetic::traits::NegAssign;
 macro_rules! impl_add_operators {
-    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident, $($tt:tt)*) => {
+    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident) => {
         impl<T: $tr<T, Output = T>> $tr<Self> for Units<T> {
             type Output = Option<Self>;
             fn $f(self, rhs: Self) -> Self::Output {
@@ -84,7 +84,7 @@ macro_rules! impl_add_operators {
     };
 }
 macro_rules! impl_mul_operators {
-    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident, $($tt:tt)*) => {
+    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident) => {
         #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T: $tr<T, Output = T>> $tr<Self> for Units<T> {
             type Output = Option<Self>;
@@ -153,7 +153,7 @@ impl_add_operators!(
     CheckedAddAssign,
     checked_add_assign,
     AddAssign,
-    add_assign,
+    add_assign
 );
 impl_add_operators!(
     Sub,
@@ -161,7 +161,7 @@ impl_add_operators!(
     CheckedSubAssign,
     checked_sub_assign,
     SubAssign,
-    sub_assign,
+    sub_assign
 );
 impl_mul_operators!(
     Mul,
@@ -169,7 +169,7 @@ impl_mul_operators!(
     CheckedMulAssign,
     checked_mul_assign,
     MulAssign,
-    mul_assign,
+    mul_assign
 );
 impl_mul_operators!(
     Div,
@@ -177,7 +177,7 @@ impl_mul_operators!(
     CheckedDivAssign,
     checked_div_assign,
     DivAssign,
-    div_assign,
+    div_assign
 );
 impl<T: Neg<Output = T>> Neg for Units<T> {
     type Output = Self;
