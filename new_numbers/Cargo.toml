@@ -6,10 +6,10 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-replace_with = {workspace = true}
 malachite = {workspace = true}
 fraction = {workspace = true}
 disjoint_impls = {workspace = true}
+#replace_with = {workspace = true}
 #itertools = {workspace = true}
 
 [lints]

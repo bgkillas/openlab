@@ -450,7 +450,6 @@ dependencies = [
  "disjoint_impls",
  "fraction",
  "malachite",
- "replace_with",
 ]
 
 [[package]]

@@ -5,10 +5,9 @@ use crate::operations::checked::{
 use core::ops::Neg;
 use core::ops::{Add, Div, Mul, Sub};
 use core::ops::{AddAssign, DivAssign, MulAssign, SubAssign};
-use fraction::{CheckedAdd, CheckedDiv, CheckedMul, CheckedSub, Integer};
+use fraction::{CheckedAdd, CheckedDiv, CheckedMul, CheckedSub, GenericFraction, Integer};
 use malachite::Rational;
 use malachite::base::num::arithmetic::traits::NegAssign;
-use replace_with::replace_with_or_abort;
 macro_rules! impl_operator {
     ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $ctr:ident, $cf:ident, $tra:ident, $fa:ident) => {
         impl<T: Integer + Clone + CheckedAdd + CheckedSub + CheckedMul + CheckedDiv> $tr<Self>
@@ -81,7 +80,10 @@ impl<T: Integer + Clone> Neg for Fraction<T> {
 }
 impl<T: Integer + Clone> NegAssign for Fraction<T> {
     fn neg_assign(&mut self) {
-        replace_with_or_abort(self, Neg::neg);
+        match &mut self.0 {
+            GenericFraction::Rational(s, _) | GenericFraction::Infinity(s) => *s = s.neg(),
+            GenericFraction::NaN => {}
+        }
     }
 }
 impl_operator!(

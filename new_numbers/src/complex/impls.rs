@@ -1,63 +1,156 @@
 use crate::complex::def::Complex;
 use core::ops::Add;
 use core::ops::AddAssign;
+use core::ops::Div;
+use core::ops::DivAssign;
+use core::ops::Mul;
+use core::ops::MulAssign;
 use core::ops::Neg;
+use core::ops::{Sub, SubAssign};
 use malachite::base::num::arithmetic::traits::NegAssign;
-use replace_with::replace_with_or_abort;
-impl<T: Add<T, Output = T>> Add<Self> for Complex<T> {
-    type Output = Self;
-    fn add(self, rhs: Self) -> Self::Output {
-        Self {
-            re: self.re + rhs.re,
-            im: self.im + rhs.im,
+macro_rules! impl_add_operator {
+    ($tr:ident, $f:ident, $tra:ident, $fa:ident) => {
+        impl<T: $tr<T, Output = T>> $tr<Self> for Complex<T> {
+            type Output = Self;
+            fn $f(self, rhs: Self) -> Self::Output {
+                Self {
+                    re: $tr::$f(self.re, rhs.re),
+                    im: $tr::$f(self.im, rhs.im),
+                }
+            }
         }
-    }
-}
-impl<T: for<'a> Add<&'a T, Output = T>> Add<&Self> for Complex<T> {
-    type Output = Self;
-    fn add(self, rhs: &Self) -> Self::Output {
-        Self {
-            re: self.re + &rhs.re,
-            im: self.im + &rhs.im,
+        impl<T: for<'a> $tr<&'a T, Output = T>> $tr<&Self> for Complex<T> {
+            type Output = Self;
+            fn $f(self, rhs: &Self) -> Self::Output {
+                Self {
+                    re: $tr::$f(self.re, &rhs.re),
+                    im: $tr::$f(self.im, &rhs.im),
+                }
+            }
         }
-    }
+        impl<T> $tr<Complex<T>> for &Complex<T>
+        where
+            for<'a> &'a T: $tr<T, Output = T>,
+        {
+            type Output = Complex<T>;
+            fn $f(self, rhs: Complex<T>) -> Self::Output {
+                Complex {
+                    re: $tr::$f(&self.re, rhs.re),
+                    im: $tr::$f(&self.im, rhs.im),
+                }
+            }
+        }
+        impl<T> $tr<Self> for &Complex<T>
+        where
+            for<'a> &'a T: $tr<&'a T, Output = T>,
+        {
+            type Output = Complex<T>;
+            fn $f(self, rhs: Self) -> Self::Output {
+                Complex {
+                    re: $tr::$f(&self.re, &rhs.re),
+                    im: $tr::$f(&self.im, &rhs.im),
+                }
+            }
+        }
+        impl<T: $tra<T>> $tra<Self> for Complex<T> {
+            fn $fa(&mut self, rhs: Self) {
+                $tra::$fa(&mut self.re, rhs.re);
+                $tra::$fa(&mut self.im, rhs.im);
+            }
+        }
+        impl<T: for<'a> $tra<&'a T>> $tra<&Self> for Complex<T> {
+            fn $fa(&mut self, rhs: &Self) {
+                $tra::$fa(&mut self.re, &rhs.re);
+                $tra::$fa(&mut self.im, &rhs.im);
+            }
+        }
+    };
 }
-impl<T> Add<Complex<T>> for &Complex<T>
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<Self> for Complex<T>
 where
-    for<'a> &'a T: Add<T, Output = T>,
+    for<'a> &'a T: Mul<&'a T, Output = T>,
+{
+    type Output = Self;
+    fn mul(self, rhs: Self) -> Self::Output {
+        Self {
+            re: &self.re * &rhs.re - &self.im * &rhs.im,
+            im: &self.re * &rhs.im + &self.im * &rhs.re,
+        }
+    }
+}
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<&Self> for Complex<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = T>,
+{
+    type Output = Self;
+    fn mul(self, rhs: &Self) -> Self::Output {
+        Self {
+            re: &self.re * &rhs.re - &self.im * &rhs.im,
+            im: &self.re * &rhs.im + &self.im * &rhs.re,
+        }
+    }
+}
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<Complex<T>> for &Complex<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = T>,
 {
     type Output = Complex<T>;
-    fn add(self, rhs: Complex<T>) -> Self::Output {
+    fn mul(self, rhs: Complex<T>) -> Self::Output {
         Complex {
-            re: &self.re + rhs.re,
-            im: &self.im + rhs.im,
+            re: &self.re * &rhs.re - &self.im * &rhs.im,
+            im: &self.re * &rhs.im + &self.im * &rhs.re,
         }
     }
 }
-impl<T> Add<Self> for &Complex<T>
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> Mul<Self> for &Complex<T>
 where
-    for<'a> &'a T: Add<&'a T, Output = T>,
+    for<'a> &'a T: Mul<&'a T, Output = T>,
 {
     type Output = Complex<T>;
-    fn add(self, rhs: Self) -> Self::Output {
+    fn mul(self, rhs: Self) -> Self::Output {
         Complex {
-            re: &self.re + &rhs.re,
-            im: &self.im + &rhs.im,
+            re: &self.re * &rhs.re - &self.im * &rhs.im,
+            im: &self.re * &rhs.im + &self.im * &rhs.re,
         }
     }
 }
-impl<T: AddAssign<T>> AddAssign<Self> for Complex<T> {
-    fn add_assign(&mut self, rhs: Self) {
-        self.re += rhs.re;
-        self.im += rhs.im;
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> MulAssign<Self> for Complex<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = T>,
+{
+    fn mul_assign(&mut self, rhs: Self) {
+        (self.re, self.im) = (
+            &self.re * &rhs.re - &self.im * &rhs.im,
+            &self.re * &rhs.im + &self.im * &rhs.re,
+        );
     }
 }
-impl<T: for<'a> AddAssign<&'a T>> AddAssign<&Self> for Complex<T> {
-    fn add_assign(&mut self, rhs: &Self) {
-        self.re += &rhs.re;
-        self.im += &rhs.im;
+impl<T: Add<T, Output = T> + Sub<T, Output = T>> MulAssign<&Self> for Complex<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = T>,
+{
+    fn mul_assign(&mut self, rhs: &Self) {
+        (self.re, self.im) = (
+            &self.re * &rhs.re - &self.im * &rhs.im,
+            &self.re * &rhs.im + &self.im * &rhs.re,
+        );
     }
 }
+impl<T: Add<T, Output = T> + Sub<T, Output = T> + Div<T, Output = T>> Div<Self> for Complex<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = T>,
+{
+    type Output = Self;
+    fn div(self, rhs: Self) -> Self::Output {
+        let mul = (&rhs.re * &rhs.re + &rhs.im * &rhs.im);
+        Self {
+            re: &self.re * &rhs.re - &self.im * &rhs.im,
+            im: &self.re * &rhs.im + &self.im * &rhs.re,
+        }
+    }
+}
+impl_add_operator!(Add, add, AddAssign, add_assign);
+impl_add_operator!(Sub, sub, SubAssign, sub_assign);
 impl<T: Neg<Output = T>> Neg for Complex<T> {
     type Output = Self;
     fn neg(self) -> Self::Output {
@@ -67,8 +160,9 @@ impl<T: Neg<Output = T>> Neg for Complex<T> {
         }
     }
 }
-impl<T: Neg<Output = T>> NegAssign for Complex<T> {
+impl<T: NegAssign> NegAssign for Complex<T> {
     fn neg_assign(&mut self) {
-        replace_with_or_abort(self, Neg::neg);
+        self.re.neg_assign();
+        self.im.neg_assign();
     }
 }

@@ -2,7 +2,7 @@ use crate::float::arbitrary::BigFloat;
 use core::ops::AddAssign;
 use core::ops::Neg;
 use core::ops::{Add, Div, Mul, Sub};
-use malachite::base::num::arithmetic::traits::NegAssign;
+use malachite::base::num::arithmetic::traits::{MulAddMul, MulSubMul, NegAssign};
 impl PartialEq for BigFloat {
     fn eq(&self, other: &Self) -> bool {
         self.float == other.float
@@ -126,5 +126,17 @@ impl Neg for BigFloat {
 impl NegAssign for BigFloat {
     fn neg_assign(&mut self) {
         self.float.neg_assign();
+    }
+}
+impl MulAddMul for BigFloat {
+    type Output = Self;
+    fn mul_add_mul(self, y: Self, z: Self, w: Self) -> Self::Output {
+        todo!()
+    }
+}
+impl MulSubMul for BigFloat {
+    type Output = Self;
+    fn mul_sub_mul(self, y: Self, z: Self, w: Self) -> Self::Output {
+        todo!()
     }
 }
