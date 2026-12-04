@@ -21,7 +21,7 @@ pub trait CheckedProduct<T>: Sized {
     where
         I: Iterator<Item = T>;
 }
-impl<T> CheckedSum<Self> for T
+impl<T: Default> CheckedSum<Self> for T
 where
     Self: Add<Self, Output = Option<Self>>,
 {
@@ -29,11 +29,11 @@ where
     where
         I: Iterator<Item = Self>,
     {
-        let first = iter.next()?;
+        let first = iter.next().unwrap_or_default();
         iter.try_fold(first, |sum, b| sum + b)
     }
 }
-impl<'a, T: Clone + 'a> CheckedSum<&'a Self> for T
+impl<'a, T: Default + Clone + 'a> CheckedSum<&'a Self> for T
 where
     Self: Add<&'a Self, Output = Option<Self>>,
 {
@@ -41,11 +41,11 @@ where
     where
         I: Iterator<Item = &'a Self>,
     {
-        let first = iter.next()?.clone();
+        let first = iter.next().cloned().unwrap_or_default();
         iter.try_fold(first, |sum, b| sum + b)
     }
 }
-impl<T> CheckedProduct<Self> for T
+impl<T: Default> CheckedProduct<Self> for T
 where
     Self: Mul<Self, Output = Option<Self>>,
 {
@@ -53,11 +53,11 @@ where
     where
         I: Iterator<Item = Self>,
     {
-        let first = iter.next()?;
+        let first = iter.next().unwrap_or_default();
         iter.try_fold(first, |sum, b| sum * b)
     }
 }
-impl<'a, T: Clone + 'a> CheckedProduct<&'a Self> for T
+impl<'a, T: Default + Clone + 'a> CheckedProduct<&'a Self> for T
 where
     Self: Mul<&'a Self, Output = Option<Self>>,
 {
@@ -65,7 +65,7 @@ where
     where
         I: Iterator<Item = &'a Self>,
     {
-        let first = iter.next()?.clone();
+        let first = iter.next().cloned().unwrap_or_default();
         iter.try_fold(first, |sum, b| sum * b)
     }
 }

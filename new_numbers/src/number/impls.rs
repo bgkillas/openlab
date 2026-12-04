@@ -1,3 +1,4 @@
+use crate::float::arbitrary::DEFAULT_PREC;
 use crate::number::def::{
     ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberElement, NumberElementMatrix,
     RationalElement, RationalElementMatrix,
@@ -6,7 +7,7 @@ use crate::operations::checked::CheckedAddAssign;
 use core::ops::Add;
 impl Default for ComplexType {
     fn default() -> Self {
-        Self::Arbitrary(512)
+        Self::Arbitrary(DEFAULT_PREC)
     }
 }
 macro_rules! impl_operator {

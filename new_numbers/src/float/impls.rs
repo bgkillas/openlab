@@ -1,8 +1,18 @@
-use crate::float::arbitrary::BigFloat;
+use crate::float::arbitrary::{BigFloat, DEFAULT_PREC};
+use core::iter::{Product, Sum};
 use core::ops::AddAssign;
 use core::ops::Neg;
 use core::ops::{Add, Div, Mul, Sub};
 use malachite::base::num::arithmetic::traits::{NegAssign, Reciprocal};
+use malachite::float::BigExponentFloat;
+impl Default for BigFloat {
+    fn default() -> Self {
+        Self {
+            float: BigExponentFloat::default(),
+            prec: DEFAULT_PREC,
+        }
+    }
+}
 impl PartialEq for BigFloat {
     fn eq(&self, other: &Self) -> bool {
         self.float == other.float
@@ -132,5 +142,23 @@ impl Reciprocal for BigFloat {
     type Output = Self;
     fn reciprocal(self) -> Self::Output {
         self.with_prec_unary(|f, p| f.reciprocal_prec(p).0)
+    }
+}
+impl Sum<Self> for BigFloat {
+    fn sum<I>(mut iter: I) -> Self
+    where
+        I: Iterator<Item = Self>,
+    {
+        let first = iter.next().unwrap_or_default();
+        iter.fold(first, |sum, b| sum + b)
+    }
+}
+impl Product<Self> for BigFloat {
+    fn product<I>(mut iter: I) -> Self
+    where
+        I: Iterator<Item = Self>,
+    {
+        let first = iter.next().unwrap_or_default();
+        iter.fold(first, |sum, b| sum * b)
     }
 }

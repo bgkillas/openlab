@@ -1,5 +1,6 @@
 use malachite::base::num::logic::traits::SignificantBits as _;
 use malachite::float::BigExponentFloat;
+pub const DEFAULT_PREC: u64 = 512;
 #[derive(Clone, Debug)]
 pub struct BigFloat {
     pub float: BigExponentFloat,
