@@ -131,10 +131,6 @@ impl NegAssign for BigFloat {
 impl Reciprocal for BigFloat {
     type Output = Self;
     fn reciprocal(self) -> Self::Output {
-        let prec = self.unary_prec();
-        Self {
-            float: self.float.reciprocal_prec(prec).0,
-            prec,
-        }
+        self.with_prec_unary(|f, p| f.reciprocal_prec(p).0)
     }
 }
