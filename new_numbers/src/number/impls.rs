@@ -3,8 +3,8 @@ use crate::number::def::{
     ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberElement, NumberElementMatrix,
     RationalElement, RationalElementMatrix,
 };
-use crate::operations::checked::{CheckedAddAssign, CheckedMulAssign, CheckedSubAssign};
-use core::ops::{Add, Mul, Sub};
+use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
+use core::ops::{Add, Sub};
 impl Default for ComplexType {
     fn default() -> Self {
         Self::Arbitrary(DEFAULT_PREC)

@@ -1,6 +1,7 @@
 use crate::matrix::dense::{Dimension, Index, Matrix};
-use crate::operations::checked::{CheckedAddAssign, CheckedMulAssign, CheckedSubAssign};
-use core::iter::Sum;
+use crate::operations::checked::{
+    CheckedAddAssign, CheckedMulAssign, CheckedSubAssign, CheckedSum,
+};
 use core::ops::Add;
 use core::ops::Mul;
 use core::ops::Neg;
@@ -142,9 +143,9 @@ where
         self * &rhs
     }
 }
-impl<T: Sum<T>> Mul<Self> for &Matrix<T>
+impl<T: CheckedSum<Option<T>>> Mul<Self> for &Matrix<T>
 where
-    for<'a> &'a T: Mul<&'a T, Output = T>,
+    for<'a> &'a T: Mul<&'a T, Output = Option<T>>,
 {
     type Output = Option<Matrix<T>>;
     fn mul(self, rhs: Self) -> Self::Output {
@@ -162,7 +163,7 @@ where
             vec.extend(col);
             for (j, row) in self.rows().enumerate() {
                 let index = Index::new(i, j);
-                let entry = T::sum(row.iter().zip(vec.iter()).map(|(a, &b)| a.mul(b)));
+                let entry = T::checked_sum(row.iter().zip(vec.iter()).map(|(a, &b)| a.mul(b)))?;
                 uninit[dim.index(index).unwrap()].write(entry);
             }
             vec.clear();

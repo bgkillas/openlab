@@ -33,6 +33,18 @@ where
         iter.try_fold(first, |sum, b| sum + b)
     }
 }
+impl<T: Default> CheckedSum<Option<Self>> for T
+where
+    Self: Add<Self, Output = Option<Self>>,
+{
+    fn checked_sum<I>(mut iter: I) -> Option<Self>
+    where
+        I: Iterator<Item = Option<Self>>,
+    {
+        let first = iter.next().unwrap_or_else(|| Some(T::default()))?;
+        iter.try_fold(first, |sum, b| sum + b?)
+    }
+}
 impl<'a, T: Default + Clone + 'a> CheckedSum<&'a Self> for T
 where
     Self: Add<&'a Self, Output = Option<Self>>,
@@ -55,6 +67,18 @@ where
     {
         let first = iter.next().unwrap_or_default();
         iter.try_fold(first, |sum, b| sum * b)
+    }
+}
+impl<T: Default> CheckedProduct<Option<Self>> for T
+where
+    Self: Mul<Self, Output = Option<Self>>,
+{
+    fn checked_product<I>(mut iter: I) -> Option<Self>
+    where
+        I: Iterator<Item = Option<Self>>,
+    {
+        let first = iter.next().unwrap_or_else(|| Some(T::default()))?;
+        iter.try_fold(first, |sum, b| sum * b?)
     }
 }
 impl<'a, T: Default + Clone + 'a> CheckedProduct<&'a Self> for T

@@ -1,4 +1,6 @@
-use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
+use crate::operations::checked::{
+    CheckedAddAssign, CheckedDivAssign, CheckedMulAssign, CheckedSubAssign,
+};
 use crate::units::def::Units;
 use core::ops::Neg;
 use core::ops::{Add, AddAssign};
@@ -82,28 +84,25 @@ macro_rules! impl_add_operators {
     };
 }
 macro_rules! impl_mul_operators {
-    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident) => {
-        #[expect(clippy::suspicious_arithmetic_impl)]
+    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident, $tra:ident, $fa:ident, $utr:ident, $uf:ident, $utra:ident, $ufa:ident) => {
         impl<T: $tr<T, Output = T>> $tr<Self> for Units<T> {
             type Output = Self;
             fn $f(self, rhs: Self) -> Self::Output {
                 Self {
                     number: $tr::$f(self.number, rhs.number),
-                    units: self.units + rhs.units,
+                    units: $utr::$uf(self.units, rhs.units),
                 }
             }
         }
-        #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T: for<'a> $tr<&'a T, Output = T>> $tr<&Self> for Units<T> {
             type Output = Self;
             fn $f(self, rhs: &Self) -> Self::Output {
                 Self {
                     number: $tr::$f(self.number, &rhs.number),
-                    units: self.units + rhs.units,
+                    units: $utr::$uf(self.units, rhs.units),
                 }
             }
         }
-        #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T> $tr<Units<T>> for &Units<T>
         where
             for<'a> &'a T: $tr<T, Output = T>,
@@ -112,11 +111,10 @@ macro_rules! impl_mul_operators {
             fn $f(self, rhs: Units<T>) -> Self::Output {
                 Units {
                     number: $tr::$f(&self.number, rhs.number),
-                    units: self.units + rhs.units,
+                    units: $utr::$uf(self.units, rhs.units),
                 }
             }
         }
-        #[expect(clippy::suspicious_arithmetic_impl)]
         impl<T> $tr<Self> for &Units<T>
         where
             for<'a> &'a T: $tr<&'a T, Output = T>,
@@ -125,22 +123,34 @@ macro_rules! impl_mul_operators {
             fn $f(self, rhs: Self) -> Self::Output {
                 Units {
                     number: $tr::$f(&self.number, &rhs.number),
-                    units: self.units + rhs.units,
+                    units: $utr::$uf(self.units, rhs.units),
                 }
             }
         }
-        #[expect(clippy::suspicious_op_assign_impl)]
         impl<T: $tra<T>> $tra<Self> for Units<T> {
             fn $fa(&mut self, rhs: Self) {
                 $tra::$fa(&mut self.number, rhs.number);
-                self.units += rhs.units;
+                $utra::$ufa(&mut self.units, rhs.units)
             }
         }
-        #[expect(clippy::suspicious_op_assign_impl)]
         impl<T: for<'a> $tra<&'a T>> $tra<&Self> for Units<T> {
             fn $fa(&mut self, rhs: &Self) {
                 $tra::$fa(&mut self.number, &rhs.number);
-                self.units += rhs.units;
+                $utra::$ufa(&mut self.units, rhs.units)
+            }
+        }
+        impl<T: for<'a> $tra<&'a T>> $ctra<Self> for Units<T> {
+            fn $cfa(&mut self, rhs: Self) -> Option<()> {
+                $tra::$fa(&mut self.number, &rhs.number);
+                $utra::$ufa(&mut self.units, rhs.units);
+                Some(())
+            }
+        }
+        impl<T: for<'a> $tra<&'a T>> $ctra<&Self> for Units<T> {
+            fn $cfa(&mut self, rhs: &Self) -> Option<()> {
+                $tra::$fa(&mut self.number, &rhs.number);
+                $utra::$ufa(&mut self.units, rhs.units);
+                Some(())
             }
         }
     };
@@ -167,7 +177,11 @@ impl_mul_operators!(
     CheckedMulAssign,
     checked_mul_assign,
     MulAssign,
-    mul_assign
+    mul_assign,
+    Add,
+    add,
+    AddAssign,
+    add_assign
 );
 impl_mul_operators!(
     Div,
@@ -175,7 +189,11 @@ impl_mul_operators!(
     CheckedDivAssign,
     checked_div_assign,
     DivAssign,
-    div_assign
+    div_assign,
+    Sub,
+    sub,
+    SubAssign,
+    sub_assign
 );
 impl<T: Neg<Output = T>> Neg for Units<T> {
     type Output = Self;
