@@ -1,9 +1,10 @@
-use crate::parser::Float;
 use crate::units::{
     AmountUnit, AngleUnit, CurrencyUnit, CurrentUnit, Dimension, DistanceUnit,
     LuminousIntensityUnit, MassUnit, TemperatureUnit, TimeUnit, UnitBucket as _,
 };
 use std::path::Path;
+use number::number::def::ComplexElement;
+
 #[derive(Clone, Copy)]
 pub struct ParserOptions<'a> {
     pub path: Option<&'a Path>,
@@ -28,7 +29,7 @@ impl<'a> ParserOptions<'a> {
             units: UnitOptions::default(),
         }
     }
-    pub fn get(self, dimension: Dimension) -> Option<Float> {
+    pub fn get(self, dimension: Dimension) -> Option<ComplexElement> {
         match dimension {
             Dimension::Time => self.units.time.get(self),
             Dimension::Distance => self.units.distance.get(self),

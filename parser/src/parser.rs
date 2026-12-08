@@ -2,20 +2,15 @@ use crate::functions::Function;
 use crate::operators::{Bracket, Operator, OperatorToken};
 use crate::options::ParserOptions;
 use crate::types::Type;
-use crate::units::{Dimension, UNIT_COUNT, UnitType};
+use crate::units::{Dimension};
 use core::range::Range;
 use core::str::FromStr as _;
 use itertools::{PeekNth, peek_nth};
 use lexer::iter::LexerIter;
 use lexer::token::LexerToken;
-use number::float::complex::Complex;
-use number::number::{ComplexType, Number, NumberType, RationalType};
-use number::traits::number::NumberImpl as _;
-use number::units::NumberUnits;
 use std::debug_assert_matches;
-pub type Float = f64;
-pub type NumberBase = Complex<Float>;
-pub type NumberInner = NumberUnits<NumberBase, UnitType, UNIT_COUNT>;
+use number::number::def::{ComplexElement, ComplexType, Number, NumberType, RationalType};
+
 #[derive(PartialEq, Clone, Default, Debug)]
 pub struct Expression {
     pub tokens: Box<[ExpressionToken]>,
@@ -362,7 +357,7 @@ impl<'a> State<'a> {
         self.input_left = true;
         self.expression.push(ExpressionToken::Variable(var));
     }
-    fn push_number(&mut self, number: NumberInner) {
+    fn push_number(&mut self, number: ComplexElement) {
         self.push_type(Type::Number(Number::Complex(number)));
     }
     fn push_type(&mut self, ty: Type) {
@@ -573,7 +568,7 @@ impl<'a> State<'a> {
                     todo!()
                 }
                 LexerToken::Numeric(base, _, num) => {
-                    let Some(number) = NumberInner::parse_number(base.unwrap_or(10), num) else {
+                    let Some(number) = ComplexElement::parse_number(base.unwrap_or(10), num) else {
                         return Err(ParseErrorInner::NumberOutOfRange.range(0..0));
                     };
                     self.push_number(number);
@@ -647,9 +642,6 @@ pub(crate) fn get_conversion_type(word: &str) -> Option<NumberType> {
         "f64" => NumberType::Complex(ComplexType::F64),
         "f32" => NumberType::Complex(ComplexType::F32),
         "int" => NumberType::Rational(RationalType::Arbitrary),
-        "i128" => NumberType::Rational(RationalType::I128),
-        "i64" => NumberType::Rational(RationalType::I64),
-        "i32" => NumberType::Rational(RationalType::I32),
         "u128" => NumberType::Rational(RationalType::U128),
         "u64" => NumberType::Rational(RationalType::U64),
         "u32" => NumberType::Rational(RationalType::U32),
@@ -671,7 +663,7 @@ impl BlockToken {
 impl<'a> FormatStr<'a> {
     pub fn get_string<I>(&self, iter: &mut I) -> String
     where
-        I: Iterator<Item = NumberInner>,
+        I: Iterator<Item = ComplexElement>,
     {
         let mut string = String::new();
         let mut start = 0;

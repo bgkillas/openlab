@@ -25,7 +25,7 @@ pub enum NumberType {
     Rational(RationalType),
 }
 #[derive(Clone, PartialEq, Debug)]
-pub enum NumberElement {
+pub enum Number {
     Complex(ComplexElement),
     Rational(RationalElement),
 }
@@ -44,7 +44,7 @@ pub enum RationalElement {
     U32(Fraction<u32>),
 }
 #[derive(Clone, PartialEq, Debug)]
-pub enum NumberElementMatrix {
+pub enum NumberMatrix {
     Complex(ComplexElementMatrix),
     Rational(RationalElementMatrix),
 }
@@ -61,9 +61,4 @@ pub enum RationalElementMatrix {
     U128(Matrix<Fraction<u128>>),
     U64(Matrix<Fraction<u64>>),
     U32(Matrix<Fraction<u32>>),
-}
-#[derive(Clone, PartialEq, Debug)]
-pub enum Number {
-    Complex(NumberElement),
-    Matrix(NumberElementMatrix),
 }

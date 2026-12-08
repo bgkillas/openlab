@@ -6,16 +6,11 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-replace_with = {workspace = true}
-itertools = {workspace = true}
 malachite = {workspace = true}
-
-[dev-dependencies]
-criterion = {workspace = true}
-
-[[bench]]
-name = "matrix"
-harness = false
+fraction = {workspace = true}
+disjoint_impls = {workspace = true}
+#replace_with = {workspace = true}
+#itertools = {workspace = true}
 
 [lints]
 workspace = true

@@ -4,7 +4,8 @@ use core::ops::Range;
 use itertools::PeekNth;
 use lexer::iter::LexerIter;
 use lexer::token::LexerToken;
-use number::number::NumberType;
+use number::number::def::NumberType;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Operator {
     Add,

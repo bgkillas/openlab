@@ -1,6 +1,6 @@
 use crate::float::arbitrary::DEFAULT_PREC;
 use crate::number::def::{
-    ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberElement, NumberElementMatrix,
+    ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberMatrix,
     RationalElement, RationalElementMatrix,
 };
 use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
@@ -17,22 +17,12 @@ macro_rules! impl_operator {
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
-                    (Self::Matrix(a), Self::Matrix(b)) => $tr::$f(a, b).map(Self::Matrix),
-                    _ => None,
-                }
-            }
-        }
-        impl $tr<Self> for NumberElement {
-            type Output = Option<Self>;
-            fn $f(self, rhs: Self) -> Self::Output {
-                match (self, rhs) {
-                    (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
                     (Self::Rational(a), Self::Rational(b)) => $tr::$f(a, b).map(Self::Rational),
                     _ => None,
                 }
             }
         }
-        impl $tr<Self> for NumberElementMatrix {
+        impl $tr<Self> for NumberMatrix {
             type Output = Option<Self>;
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
@@ -98,22 +88,12 @@ macro_rules! impl_operator {
             fn $f(self, rhs: &Self) -> Self::Output {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
-                    (Self::Matrix(a), Self::Matrix(b)) => $tr::$f(a, b).map(Self::Matrix),
-                    _ => None,
-                }
-            }
-        }
-        impl $tr<&Self> for NumberElement {
-            type Output = Option<Self>;
-            fn $f(self, rhs: &Self) -> Self::Output {
-                match (self, rhs) {
-                    (Self::Complex(a), Self::Complex(b)) => $tr::$f(a, b).map(Self::Complex),
                     (Self::Rational(a), Self::Rational(b)) => $tr::$f(a, b).map(Self::Rational),
                     _ => None,
                 }
             }
         }
-        impl $tr<&Self> for NumberElementMatrix {
+        impl $tr<&Self> for NumberMatrix {
             type Output = Option<Self>;
             fn $f(self, rhs: &Self) -> Self::Output {
                 match (self, rhs) {
@@ -178,35 +158,25 @@ macro_rules! impl_operator {
             type Output = Option<Number>;
             fn $f(self, rhs: Number) -> Self::Output {
                 match (self, rhs) {
-                    (Number::Complex(a), Number::Complex(b)) => $tr::$f(a, b).map(Number::Complex),
-                    (Number::Matrix(a), Number::Matrix(b)) => $tr::$f(a, b).map(Number::Matrix),
-                    _ => None,
-                }
-            }
-        }
-        impl $tr<NumberElement> for &NumberElement {
-            type Output = Option<NumberElement>;
-            fn $f(self, rhs: NumberElement) -> Self::Output {
-                match (self, rhs) {
-                    (NumberElement::Complex(a), NumberElement::Complex(b)) => {
-                        $tr::$f(a, b).map(NumberElement::Complex)
+                    (Number::Complex(a), Number::Complex(b)) => {
+                        $tr::$f(a, b).map(Number::Complex)
                     }
-                    (NumberElement::Rational(a), NumberElement::Rational(b)) => {
-                        $tr::$f(a, b).map(NumberElement::Rational)
+                    (Number::Rational(a), Number::Rational(b)) => {
+                        $tr::$f(a, b).map(Number::Rational)
                     }
                     _ => None,
                 }
             }
         }
-        impl $tr<NumberElementMatrix> for &NumberElementMatrix {
-            type Output = Option<NumberElementMatrix>;
-            fn $f(self, rhs: NumberElementMatrix) -> Self::Output {
+        impl $tr<NumberMatrix> for &NumberMatrix {
+            type Output = Option<NumberMatrix>;
+            fn $f(self, rhs: NumberMatrix) -> Self::Output {
                 match (self, rhs) {
-                    (NumberElementMatrix::Complex(a), NumberElementMatrix::Complex(b)) => {
-                        $tr::$f(a, b).map(NumberElementMatrix::Complex)
+                    (NumberMatrix::Complex(a), NumberMatrix::Complex(b)) => {
+                        $tr::$f(a, b).map(NumberMatrix::Complex)
                     }
-                    (NumberElementMatrix::Rational(a), NumberElementMatrix::Rational(b)) => {
-                        $tr::$f(a, b).map(NumberElementMatrix::Rational)
+                    (NumberMatrix::Rational(a), NumberMatrix::Rational(b)) => {
+                        $tr::$f(a, b).map(NumberMatrix::Rational)
                     }
                     _ => None,
                 }
@@ -297,35 +267,25 @@ macro_rules! impl_operator {
             type Output = Option<Number>;
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
-                    (Number::Complex(a), Number::Complex(b)) => $tr::$f(a, b).map(Number::Complex),
-                    (Number::Matrix(a), Number::Matrix(b)) => $tr::$f(a, b).map(Number::Matrix),
-                    _ => None,
-                }
-            }
-        }
-        impl $tr<Self> for &NumberElement {
-            type Output = Option<NumberElement>;
-            fn $f(self, rhs: Self) -> Self::Output {
-                match (self, rhs) {
-                    (NumberElement::Complex(a), NumberElement::Complex(b)) => {
-                        $tr::$f(a, b).map(NumberElement::Complex)
+                    (Number::Complex(a), Number::Complex(b)) => {
+                        $tr::$f(a, b).map(Number::Complex)
                     }
-                    (NumberElement::Rational(a), NumberElement::Rational(b)) => {
-                        $tr::$f(a, b).map(NumberElement::Rational)
+                    (Number::Rational(a), Number::Rational(b)) => {
+                        $tr::$f(a, b).map(Number::Rational)
                     }
                     _ => None,
                 }
             }
         }
-        impl $tr<Self> for &NumberElementMatrix {
-            type Output = Option<NumberElementMatrix>;
+        impl $tr<Self> for &NumberMatrix {
+            type Output = Option<NumberMatrix>;
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
-                    (NumberElementMatrix::Complex(a), NumberElementMatrix::Complex(b)) => {
-                        $tr::$f(a, b).map(NumberElementMatrix::Complex)
+                    (NumberMatrix::Complex(a), NumberMatrix::Complex(b)) => {
+                        $tr::$f(a, b).map(NumberMatrix::Complex)
                     }
-                    (NumberElementMatrix::Rational(a), NumberElementMatrix::Rational(b)) => {
-                        $tr::$f(a, b).map(NumberElementMatrix::Rational)
+                    (NumberMatrix::Rational(a), NumberMatrix::Rational(b)) => {
+                        $tr::$f(a, b).map(NumberMatrix::Rational)
                     }
                     _ => None,
                 }
@@ -416,21 +376,12 @@ macro_rules! impl_operator {
             fn $cfa(&mut self, rhs: Self) -> Option<()> {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),
-                    (Self::Matrix(a), Self::Matrix(b)) => $ctra::$cfa(a, b),
-                    _ => None,
-                }
-            }
-        }
-        impl $ctra<Self> for NumberElement {
-            fn $cfa(&mut self, rhs: Self) -> Option<()> {
-                match (self, rhs) {
-                    (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),
                     (Self::Rational(a), Self::Rational(b)) => $ctra::$cfa(a, b),
                     _ => None,
                 }
             }
         }
-        impl $ctra<Self> for NumberElementMatrix {
+        impl $ctra<Self> for NumberMatrix {
             fn $cfa(&mut self, rhs: Self) -> Option<()> {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),
@@ -488,21 +439,12 @@ macro_rules! impl_operator {
             fn $cfa(&mut self, rhs: &Self) -> Option<()> {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),
-                    (Self::Matrix(a), Self::Matrix(b)) => $ctra::$cfa(a, b),
-                    _ => None,
-                }
-            }
-        }
-        impl $ctra<&Self> for NumberElement {
-            fn $cfa(&mut self, rhs: &Self) -> Option<()> {
-                match (self, rhs) {
-                    (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),
                     (Self::Rational(a), Self::Rational(b)) => $ctra::$cfa(a, b),
                     _ => None,
                 }
             }
         }
-        impl $ctra<&Self> for NumberElementMatrix {
+        impl $ctra<&Self> for NumberMatrix {
             fn $cfa(&mut self, rhs: &Self) -> Option<()> {
                 match (self, rhs) {
                     (Self::Complex(a), Self::Complex(b)) => $ctra::$cfa(a, b),

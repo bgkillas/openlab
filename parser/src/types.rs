@@ -1,17 +1,19 @@
-use number::matrix::size::{MatrixDimension, MatrixIndex};
-use number::number::Number;
+use number::matrix::dense::{MatrixDimension, MatrixIndex};
+use number::number::def::Number;
+
 #[derive(PartialEq, Clone, Debug)]
 pub enum Type {
     Number(Number),
+    //Matrix<NumberMatrix>,
     List(Vec<Self>),
     Bool(bool),
     Function(u32),
     Integer(i64),
 }
 #[derive(Clone, Default, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
-pub enum NumberDimension {
+pub enum TypeDimension {
     #[default]
-    Complex,
+    Number,
     Bool,
     Function,
     Integer,
@@ -20,13 +22,13 @@ pub enum NumberDimension {
 }
 #[derive(Clone, Default, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub struct NumberIndexChecked {
-    pub dimension: number::number::NumberDimension,
-    pub index: NumberIndex,
+    pub dimension: TypeDimension,
+    pub index: TypeIndex,
 }
 #[derive(Clone, Default, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
-pub enum NumberIndex {
+pub enum TypeIndex {
     #[default]
-    Complex,
+    Number,
     Bool,
     Function,
     Integer,

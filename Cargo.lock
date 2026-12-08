@@ -444,15 +444,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "659579df697b372ef9e36f02fcbb41f6d6f157dcec7db9c9618fa0f23cf0fc20"
 
 [[package]]
-name = "new_numbers"
-version = "0.1.0"
-dependencies = [
- "disjoint_impls",
- "fraction",
- "malachite",
-]
-
-[[package]]
 name = "num"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -516,10 +507,9 @@ dependencies = [
 name = "number"
 version = "0.1.0"
 dependencies = [
- "criterion",
- "itertools 0.15.0",
+ "disjoint_impls",
+ "fraction",
  "malachite",
- "replace_with",
 ]
 
 [[package]]
@@ -664,12 +654,6 @@ name = "regex-syntax"
 version = "0.8.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
-
-[[package]]
-name = "replace_with"
-version = "0.1.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51743d3e274e2b18df81c4dc6caf8a5b8e15dbe799e0dca05c7617380094e884"
 
 [[package]]
 name = "ryu"

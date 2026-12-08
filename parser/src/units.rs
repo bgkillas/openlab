@@ -1,12 +1,7 @@
 use crate::options::ParserOptions;
-use crate::parser::{Float, NumberBase, NumberInner};
 use core::f64::consts::PI;
 use core::fmt::Debug;
 use jzon::JsonValue;
-use number::float::real::Real;
-use number::traits::complex::ComplexImpl as _;
-use number::traits::number::NumberImpl as _;
-use number::units::Units;
 use parser_macros::units;
 use std::fs;
 use std::fs::OpenOptions;
@@ -14,8 +9,9 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::mem::variant_count;
 use std::sync::Mutex;
 use std::time::SystemTime;
-pub type UnitType = f32;
-pub const UNIT_COUNT: usize = 8;
+use number::number::def::ComplexElement;
+use number::units::def::SimdUnits;
+
 #[derive(Debug)]
 #[repr(u8)]
 pub enum Dimension {
@@ -213,7 +209,7 @@ impl From<u8> for Dimension {
     }
 }
 impl Prefix {
-    pub fn get(self, options: ParserOptions<'_>) -> Option<Float> {
+    pub fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         match self {
             Self::None => Some(1.0),
             Self::Metric(m) => m.get(options),
@@ -283,10 +279,10 @@ impl UnitBucket for MetricPrefix {
         "ronto" | "r" => Self::Ronto,
         "quecto" | "q" => Self::Quecto,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        Units::default()
+    fn units(self) -> SimdUnits {
+        SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Quetta => 1e30,
             Self::Ronna => 1e27,
@@ -365,10 +361,10 @@ impl UnitBucket for BinaryPrefix {
         "robi" | "Ri" => Self::Robi,
         "quebi" | "Qi" => Self::Quebi,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        Units::default()
+    fn units(self) -> SimdUnits {
+        SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Kibi => Float::powi(1024.0, 1),
             Self::Mebi => Float::powi(1024.0, 2),
@@ -414,12 +410,12 @@ pub enum Length {
 }
 pub trait UnitBucket: Copy + PartialEq + Debug {
     fn parse(s: &str) -> Option<Self>;
-    fn units(self) -> Units<UnitType, UNIT_COUNT>;
-    fn get(self, options: ParserOptions<'_>) -> Option<Float>;
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<Float> {
+    fn units(self) -> SimdUnits;
+    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement>;
+    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         let mut float = self.get(options)?;
         let units = self.units();
-        for (i, &u) in units.units.as_array().iter().enumerate() {
+        for (i, &u) in units.as_array().iter().enumerate() {
             if u != 0.0 {
                 float /= options
                     .get(Dimension::from(u8::try_from(i).unwrap()))?
@@ -461,7 +457,7 @@ impl UnitBucket for Unit {
         );
         None
     }
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
+    fn units(self) -> SimdUnits {
         match self {
             Self::TimeUnit(u) => u.units(),
             Self::DistanceUnit(u) => u.units(),
@@ -474,7 +470,7 @@ impl UnitBucket for Unit {
             Self::AngleUnit(u) => u.units(),
         }
     }
-    fn get(self, options: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         match self {
             Self::TimeUnit(u) => u.get(options),
             Self::DistanceUnit(u) => u.get(options),
@@ -487,7 +483,7 @@ impl UnitBucket for Unit {
             Self::AngleUnit(u) => u.get(options),
         }
     }
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<Float> {
+    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         match self {
             Self::TimeUnit(u) => u.get_scaled(options),
             Self::DistanceUnit(u) => u.get_scaled(options),
@@ -541,13 +537,13 @@ impl UnitBucket for TimeUnit {
         "century" => Self::Century,
         "millennium" => Self::Millennium,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Time.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Planck => 5.39124760e-44,
             Self::Second => 1.0,
@@ -575,13 +571,13 @@ impl UnitBucket for DistanceUnit {
         "light_year" | "ly" => Self::LightYear,
         "parsec" | "pc" => Self::Parsec,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Distance.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Planck => 1.61625518e-35,
             Self::Inch => 0.0254,
@@ -604,13 +600,13 @@ impl UnitBucket for MassUnit {
         "tonne" => Self::Tonne,
         "solar_mass" => Self::Solar,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Mass.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Planck => 2.17643424e-8,
             Self::Gram => 1.0,
@@ -625,13 +621,13 @@ impl UnitBucket for CurrentUnit {
     units!(
         "ampere" | "A" => Self::Amperage,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Current.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Amperage => 1.0,
         })
@@ -645,13 +641,13 @@ impl UnitBucket for TemperatureUnit {
         "celsius" | "C" => Self::Celsius,
         "fahrenheit" | "F" => Self::Fahrenheit,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Temperature.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Planck => 1.41678416e32,
             //TODO convert
@@ -667,13 +663,13 @@ impl UnitBucket for AmountUnit {
         "bit" | "b" => Self::Bit,
         "byte" | "B" => Self::Byte,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Amount.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Unit | Self::Mole | Self::Bit => 1.0,
             Self::Byte => 8.0,
@@ -684,13 +680,13 @@ impl UnitBucket for LuminousIntensityUnit {
     units!(
         "candela" | "cd" => Self::Candela,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::LuminousIntensity.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Candela => 1.0,
         })
@@ -722,17 +718,17 @@ impl UnitBucket for CurrencyUnit {
             _ => return None,
         })
     }
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        let mut simd = Units::<UnitType, UNIT_COUNT>::default();
-        let arr = simd.units.as_mut_array();
+    fn units(self) -> SimdUnits {
+        let mut simd = SimdUnits::default();
+        let arr = simd.as_mut_array();
         arr[Dimension::Currency.discriminant()] = 1.0;
         simd
     }
-    fn get(self, options: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         if let Some(currency) = CURRENCY.lock().unwrap().as_ref() {
             return Some(currency[self.discriminant()]);
         }
-        let mut arr = [Float::one(); variant_count::<Self>()];
+        let mut arr = [ComplexElement::one(); variant_count::<Self>()];
         if let Some(dir) = options.path {
             let path = dir.join("currency.csv");
             if fs::metadata(&path).map_or(true, |a| {
@@ -830,17 +826,17 @@ impl UnitBucket for AngleUnit {
         "degree" | "deg" => Self::Deg,
         "gradian" | "grad" => Self::Grad,
     );
-    fn units(self) -> Units<UnitType, UNIT_COUNT> {
-        Units::default()
+    fn units(self) -> SimdUnits {
+        SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<Float> {
+    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
         Some(match self {
             Self::Rad => 1.0,
             Self::Deg => PI / 180.0,
             Self::Grad => PI / 200.0,
         })
     }
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<Float> {
+    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
         let mut float = self.get(options)?;
         float /= options.get(Dimension::Angle)?;
         Some(float)
@@ -850,7 +846,7 @@ impl Dimension {
     pub fn discriminant(self) -> usize {
         unsafe { core::mem::transmute::<Self, u8>(self) }.strict_cast()
     }
-    pub fn parse(options: ParserOptions<'_>, s: &str) -> Option<NumberInner> {
+    pub fn parse(options: ParserOptions<'_>, s: &str) -> Option<ComplexElement> {
         let (prefix, unit) = Prefix::parse(s)?;
         Self::number_inner(options, prefix, unit)
     }
@@ -858,14 +854,14 @@ impl Dimension {
         options: ParserOptions<'_>,
         prefix: Prefix,
         unit: Unit,
-    ) -> Option<NumberInner> {
+    ) -> Option<ComplexElement> {
         let units = unit.units();
         let mult = unit.get_scaled(options)?;
         let number = NumberBase::new_real(Real(mult * prefix.get(options)?));
-        Some(NumberInner::new(number, units))
+        Some(ComplexElement::new(number, units))
     }
 }
-static CURRENCY: Mutex<Option<[Float; variant_count::<CurrencyUnit>()]>> = Mutex::new(None);
+static CURRENCY: Mutex<Option<[ComplexElement; variant_count::<CurrencyUnit>()]>> = Mutex::new(None);
 impl CurrencyUnit {
     fn discriminant(self) -> usize {
         unsafe { core::mem::transmute::<Self, u8>(self) }.strict_cast()

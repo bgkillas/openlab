@@ -1,21 +1,11 @@
-#![feature(integer_casts)]
-#![feature(type_info)]
-#![feature(const_trait_impl)]
-#![feature(const_cmp)]
-#![feature(gca_min_const_items)]
-#![feature(gca_const_items)]
-#![feature(generic_const_items)]
-#![feature(gca_macroless_args)]
-#![feature(option_array_transpose)]
 #![feature(portable_simd)]
-#![expect(incomplete_features)]
-extern crate alloc;
+#![feature(f128)]
+#![feature(iterator_try_collect)]
 extern crate core;
-mod assign_macros;
+pub mod complex;
 pub mod float;
+pub mod fraction;
 pub mod matrix;
 pub mod number;
-pub mod number_impls;
-pub mod rational;
-pub mod traits;
+pub mod operations;
 pub mod units;

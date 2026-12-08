@@ -16,7 +16,7 @@ fn compute_matrix(crit: &mut Criterion) {
             .collect::<Vec<_>>()
             .join("],[")
     );
-    let mut group = crit.benchmark_group("sample");
+    let mut group = crit.benchmark_group("compute");
     group.sample_size(128);
     {
         let val = black_box(Block::parse(ParserOptions::new(None), &s).unwrap());

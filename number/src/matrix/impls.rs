@@ -1,150 +1,204 @@
-use crate::assign_neg;
-use crate::matrix::dense::Matrix;
-use crate::matrix::size::{MatrixDimension, MatrixIndex};
-use crate::traits::assign::NegAssign;
-use crate::traits::matrix::MatrixImpl;
-use crate::traits::number::NumberImpl;
-use core::mem;
+use crate::matrix::dense::{MatrixDimension, MatrixIndex, Matrix};
+use crate::operations::checked::{
+    CheckedAddAssign, CheckedMulAssign, CheckedSubAssign, CheckedSum,
+};
+use core::ops::Add;
 use core::ops::Mul;
 use core::ops::Neg;
-impl<C: NumberImpl> Mul<Self> for &Matrix<C> {
-    type Output = Option<Matrix<C>>;
+use core::ops::Sub;
+use disjoint_impls::disjoint_impls;
+use malachite::base::num::arithmetic::traits::NegAssign;
+macro_rules! impl_add_operators {
+    ($tr:ident, $f:ident, $ctra:ident, $cfa:ident) => {
+        impl<T: $ctra<T>> $tr<Self> for Matrix<T> {
+            type Output = Option<Self>;
+            fn $f(mut self, rhs: Self) -> Self::Output {
+                if self.dim != rhs.dim {
+                    return None;
+                }
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.into_iter()) {
+                    $ctra::$cfa(a, b)?;
+                }
+                Some(self)
+            }
+        }
+        impl<T: for<'a> $ctra<&'a T>> $tr<&Self> for Matrix<T> {
+            type Output = Option<Self>;
+            fn $f(mut self, rhs: &Self) -> Self::Output {
+                if self.dim != rhs.dim {
+                    return None;
+                }
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.iter()) {
+                    $ctra::$cfa(a, b)?;
+                }
+                Some(self)
+            }
+        }
+        disjoint_impls! {
+            #[disjoint_impls(remote)]
+            pub trait $tr<T> {
+                type Output;
+                fn $f(self, rhs: T)-> Self::Output;
+            }
+            impl<'a, T> $tr<Self> for &'a Matrix<T>
+            where
+                &'a T: $tr<&'a T, Output = Option<T>>,
+            {
+                type Output = Option<Matrix<T>>;
+                fn $f(self, rhs: Self) -> Self::Output {
+                    if self.dim != rhs.dim {
+                        return None;
+                    }
+                    Matrix::try_collect(
+                        self.dim,
+                        self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| $tr::$f(a,b)),
+                    )
+                }
+            }
+            impl<'a, T> $tr<Self> for &'a Matrix<T>
+            where
+                &'a T: $tr<&'a T, Output = T>,
+            {
+                type Output = Option<Matrix<T>>;
+                fn $f(self, rhs: Self) -> Self::Output {
+                    if self.dim != rhs.dim {
+                        return None;
+                    }
+                    Some(Matrix::collect(
+                        self.dim,
+                        self.elems.iter().zip(rhs.elems.iter()).map(|(a, b)| $tr::$f(a,b)),
+                    ))
+                }
+            }
+        }
+        impl<T: $ctra<T>> $ctra<Self> for Matrix<T> {
+            fn $cfa(&mut self, rhs: Self) -> Option<()> {
+                if self.dim != rhs.dim {
+                    return None;
+                }
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.into_iter()) {
+                    $ctra::$cfa(a, b)?;
+                }
+                Some(())
+            }
+        }
+        impl<T: for<'a> $ctra<&'a T>> $ctra<&Self> for Matrix<T> {
+            fn $cfa(&mut self, rhs: &Self) -> Option<()> {
+                if self.dim != rhs.dim {
+                    return None;
+                }
+                for (a, b) in self.elems.iter_mut().zip(rhs.elems.iter()) {
+                    $ctra::$cfa(a, b)?;
+                }
+                Some(())
+            }
+        }
+    };
+}
+impl<T: for<'a> CheckedAddAssign<&'a T>> Add<Matrix<T>> for &Matrix<T> {
+    type Output = Option<Matrix<T>>;
+    fn add(self, mut rhs: Matrix<T>) -> Self::Output {
+        if self.dim != rhs.dim {
+            return None;
+        }
+        for (b, a) in rhs.elems.iter_mut().zip(self.elems.iter()) {
+            b.checked_add_assign(a);
+        }
+        Some(rhs)
+    }
+}
+impl<T> Sub<Matrix<T>> for &Matrix<T>
+where
+    for<'a> &'a Matrix<T>: Sub<&'a Matrix<T>, Output = Option<Matrix<T>>>,
+{
+    type Output = Option<Matrix<T>>;
+    fn sub(self, rhs: Matrix<T>) -> Self::Output {
+        Sub::sub(self, &rhs)
+    }
+}
+impl<T> Mul<Self> for Matrix<T>
+where
+    for<'a> &'a Self: Mul<&'a Self, Output = Option<Self>>,
+{
+    type Output = Option<Self>;
+    fn mul(self, rhs: Self) -> Self::Output {
+        &self * &rhs
+    }
+}
+impl<T> Mul<&Self> for Matrix<T>
+where
+    for<'a> &'a Self: Mul<&'a Self, Output = Option<Self>>,
+{
+    type Output = Option<Self>;
+    fn mul(self, rhs: &Self) -> Self::Output {
+        &self * rhs
+    }
+}
+impl<T> Mul<Matrix<T>> for &Matrix<T>
+where
+    for<'a> &'a Matrix<T>: Mul<&'a Matrix<T>, Output = Option<Matrix<T>>>,
+{
+    type Output = Option<Matrix<T>>;
+    fn mul(self, rhs: Matrix<T>) -> Self::Output {
+        self * &rhs
+    }
+}
+impl<T: CheckedSum<Option<T>>> Mul<Self> for &Matrix<T>
+where
+    for<'a> &'a T: Mul<&'a T, Output = Option<T>>,
+{
+    type Output = Option<Matrix<T>>;
     fn mul(self, rhs: Self) -> Self::Output {
         if self.width() != rhs.height() {
             return None;
         }
         let dim = MatrixDimension {
-            width: rhs.dimension.width,
-            height: self.dimension.height,
+            width: rhs.width(),
+            height: self.height(),
         };
-        let mut new = Matrix::<C>::new_uninit(dim);
-        let mut vec: Vec<C> = Vec::with_capacity(rhs.height());
+        let mut elems = Vec::with_capacity(dim.size());
+        let uninit = elems.spare_capacity_mut();
+        let mut vec = Vec::with_capacity(rhs.height());
         for (i, col) in rhs.cols().enumerate() {
             vec.extend(col);
             for (j, row) in self.rows().enumerate() {
-                let index = MatrixIndex::new(j.strict_cast(), i.strict_cast());
-                let entry = C::sum(row.iter().zip(vec.iter()).map(|(a, b)| a.mul(*b)))?;
-                new.get_uninit(index).unwrap().write(entry);
+                let index = MatrixIndex::new(i, j);
+                let entry = T::checked_sum(row.iter().zip(vec.iter()).map(|(a, &b)| a.mul(b)))?;
+                uninit[dim.index(index).unwrap()].write(entry);
             }
             vec.clear();
         }
-        Some(new)
+        Some(Matrix { elems, dim })
     }
 }
-impl<C: NumberImpl> MatrixImpl for Matrix<C> {
-    type Entry = C;
-    fn add_assign(&mut self, rhs: &Self) -> Option<()> {
-        if self.dimension != rhs.dimension {
-            return None;
-        }
-        for (a, &b) in self.entries_mut().iter_mut().zip(rhs.entries()) {
-            a.add_assign(b)?;
-        }
-        Some(())
+impl<T> CheckedMulAssign<Self> for Matrix<T>
+where
+    for<'a> &'a Self: Mul<&'a Self, Output = Option<Self>>,
+{
+    fn checked_mul_assign(&mut self, rhs: Self) -> Option<()> {
+        self.checked_mul_assign(&rhs)
     }
-    fn sub_assign(&mut self, rhs: &Self) -> Option<()> {
-        if self.dimension != rhs.dimension {
-            return None;
-        }
-        for (a, &b) in self.entries_mut().iter_mut().zip(rhs.entries()) {
-            a.sub_assign(b)?;
-        }
-        Some(())
-    }
-    fn mul_assign(&mut self, rhs: &Self) -> Option<()> {
-        *self = self.mul(rhs)?;
-        Some(())
-    }
-    fn transpose(&mut self) {
-        if self.height() == self.width() {
-            for i in 0..self.dimension.height {
-                for j in i + 1..=self.dimension.width {
-                    let from = MatrixIndex::new(j, i);
-                    let to = MatrixIndex::new(i, j);
-                    self.swap(from, to);
-                }
-            }
-        } else {
-            let transposed = self.dimension.transpose();
-            let mut is_set: Vec<bool> = vec![false; self.size()];
-            is_set[0] = true;
-            is_set[self.size() - 1] = true;
-            let mut i = 1;
-            let mut cycle_start;
-            let mut next;
-            let mut t;
-            while i < self.size() - 1 {
-                cycle_start = i;
-                t = self.entries()[i];
-                loop {
-                    next = (i * self.height()).rem_euclid(self.size() - 1);
-                    mem::swap(&mut t, &mut self.entries_mut()[next]);
-                    is_set[i] = true;
-                    i = next;
-                    if i == cycle_start {
-                        break;
-                    }
-                }
-                while is_set.get(i).is_some_and(|b| *b) {
-                    i += 1;
-                }
-            }
-            self.dimension = transposed;
-        }
-    }
-    fn dimension(&self) -> MatrixDimension {
-        self.dimension
-    }
-    fn swap(&mut self, from: MatrixIndex, to: MatrixIndex) -> Option<()> {
-        let i = self.dimension.index(from)?;
-        let j = self.dimension.index(to)?;
-        self.entries_mut().swap(i, j);
-        Some(())
-    }
-    fn get(&self, index: MatrixIndex) -> Option<Self::Entry> {
-        let i = self.dimension.index(index)?;
-        Some(self.entries()[i])
-    }
-    fn get_mut(&mut self, index: MatrixIndex) -> Option<&mut C> {
-        let i = self.dimension.index(index)?;
-        Some(&mut self.entries_mut()[i])
-    }
-    fn get_disjoint_mut<const N: usize>(
-        &mut self,
-        indices: [MatrixIndex; N],
-    ) -> Option<[&mut Self::Entry; N]> {
-        let i = indices
-            .map(|index| self.dimension.index(index))
-            .transpose()?;
-        self.entries_mut().get_disjoint_mut(i).ok()
-    }
-    fn swap_row(&mut self, from: usize, to: usize) -> Option<()> {
-        if from == to {
-            return Some(());
-        }
-        let [a, b] = self.row_disjoint_mut([from, to])?;
-        a.swap_with_slice(b);
-        Some(())
-    }
-    fn swap_col(&mut self, from: usize, to: usize) -> Option<()> {
-        if from == to {
-            return Some(());
-        }
-        for r in 0..self.height() {
-            let i1 = MatrixIndex::new(r.strict_cast(), from);
-            let i2 = MatrixIndex::new(r.strict_cast(), to);
-            self.swap(i1, i2);
-        }
+}
+impl<T> CheckedMulAssign<&Self> for Matrix<T>
+where
+    for<'a> &'a Self: Mul<&'a Self, Output = Option<Self>>,
+{
+    fn checked_mul_assign(&mut self, rhs: &Self) -> Option<()> {
+        *self = <&Self as Mul>::mul(self, rhs)?;
         Some(())
     }
 }
-impl<C: NumberImpl> Neg for Matrix<C> {
+impl_add_operators!(Add, add, CheckedAddAssign, checked_add_assign);
+impl_add_operators!(Sub, sub, CheckedSubAssign, checked_sub_assign);
+impl<T: NegAssign> Neg for Matrix<T> {
     type Output = Self;
     fn neg(mut self) -> Self::Output {
-        for entry in self.entries_mut() {
-            entry.neg_assign();
-        }
+        self.elems.iter_mut().for_each(NegAssign::neg_assign);
         self
     }
 }
-assign_neg!(Matrix<C>, C: NumberImpl);
+impl<T: NegAssign> NegAssign for Matrix<T> {
+    fn neg_assign(&mut self) {
+        self.elems.iter_mut().for_each(NegAssign::neg_assign);
+    }
+}
