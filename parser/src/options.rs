@@ -2,8 +2,8 @@ use crate::units::{
     AmountUnit, AngleUnit, CurrencyUnit, CurrentUnit, Dimension, DistanceUnit,
     LuminousIntensityUnit, MassUnit, TemperatureUnit, TimeUnit, UnitBucket as _,
 };
-use std::path::Path;
 use number::number::def::ComplexElement;
+use std::path::Path;
 
 #[derive(Clone, Copy)]
 pub struct ParserOptions<'a> {

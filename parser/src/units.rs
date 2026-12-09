@@ -2,6 +2,8 @@ use crate::options::ParserOptions;
 use core::f64::consts::PI;
 use core::fmt::Debug;
 use jzon::JsonValue;
+use number::number::def::ComplexElement;
+use number::units::def::SimdUnits;
 use parser_macros::units;
 use std::fs;
 use std::fs::OpenOptions;
@@ -9,8 +11,6 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::mem::variant_count;
 use std::sync::Mutex;
 use std::time::SystemTime;
-use number::number::def::ComplexElement;
-use number::units::def::SimdUnits;
 
 #[derive(Debug)]
 #[repr(u8)]
@@ -419,7 +419,7 @@ pub trait UnitBucket: Copy + PartialEq + Debug {
             if u != 0.0 {
                 float /= options
                     .get(Dimension::from(u8::try_from(i).unwrap()))?
-                    .powf(Float::from(u));
+                    .pow(Float::from(u));
             }
         }
         Some(float)
@@ -861,7 +861,8 @@ impl Dimension {
         Some(ComplexElement::new(number, units))
     }
 }
-static CURRENCY: Mutex<Option<[ComplexElement; variant_count::<CurrencyUnit>()]>> = Mutex::new(None);
+static CURRENCY: Mutex<Option<[ComplexElement; variant_count::<CurrencyUnit>()]>> =
+    Mutex::new(None);
 impl CurrencyUnit {
     fn discriminant(self) -> usize {
         unsafe { core::mem::transmute::<Self, u8>(self) }.strict_cast()

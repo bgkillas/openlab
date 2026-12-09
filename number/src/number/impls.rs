@@ -1,13 +1,13 @@
 use crate::float::arbitrary::DEFAULT_PREC;
 use crate::number::def::{
-    ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberMatrix,
-    RationalElement, RationalElementMatrix,
+    ComplexElement, ComplexElementMatrix, ComplexType, Number, NumberMatrix, RationalElement,
+    RationalElementMatrix,
 };
 use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
 use core::ops::{Add, Sub};
 impl Default for ComplexType {
     fn default() -> Self {
-        Self::Arbitrary(DEFAULT_PREC)
+        Self::Arbitrary(DEFAULT_PREC, DEFAULT_PREC)
     }
 }
 macro_rules! impl_operator {
@@ -158,9 +158,7 @@ macro_rules! impl_operator {
             type Output = Option<Number>;
             fn $f(self, rhs: Number) -> Self::Output {
                 match (self, rhs) {
-                    (Number::Complex(a), Number::Complex(b)) => {
-                        $tr::$f(a, b).map(Number::Complex)
-                    }
+                    (Number::Complex(a), Number::Complex(b)) => $tr::$f(a, b).map(Number::Complex),
                     (Number::Rational(a), Number::Rational(b)) => {
                         $tr::$f(a, b).map(Number::Rational)
                     }
@@ -267,9 +265,7 @@ macro_rules! impl_operator {
             type Output = Option<Number>;
             fn $f(self, rhs: Self) -> Self::Output {
                 match (self, rhs) {
-                    (Number::Complex(a), Number::Complex(b)) => {
-                        $tr::$f(a, b).map(Number::Complex)
-                    }
+                    (Number::Complex(a), Number::Complex(b)) => $tr::$f(a, b).map(Number::Complex),
                     (Number::Rational(a), Number::Rational(b)) => {
                         $tr::$f(a, b).map(Number::Rational)
                     }

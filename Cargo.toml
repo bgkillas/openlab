@@ -25,7 +25,7 @@ number = {path = "number"}
 openlab = {path = "openlab"}
 parser = {path = "parser"}
 parser_macros = {path = "parser_macros"}
-replace_with = {version = "0.1.8", default-features = false, features = ["std"]}
+#replace_with = {version = "0.1.8", default-features = false, features = ["std"]}
 itertools = {version = "0.15.0", default-features = false, features = ["use_std"]}
 unicode-segmentation = {version = "1.13.3", default-features = false, features = []}
 minreq = {version = "3.0.0", default-features = false, features = []}

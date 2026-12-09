@@ -2,14 +2,15 @@ use crate::functions::Function;
 use crate::operators::{Bracket, Operator, OperatorToken};
 use crate::options::ParserOptions;
 use crate::types::Type;
-use crate::units::{Dimension};
+use crate::units::Dimension;
 use core::range::Range;
 use core::str::FromStr as _;
 use itertools::{PeekNth, peek_nth};
 use lexer::iter::LexerIter;
 use lexer::token::LexerToken;
-use std::debug_assert_matches;
+use number::float::arbitrary::DEFAULT_PREC;
 use number::number::def::{ComplexElement, ComplexType, Number, NumberType, RationalType};
+use std::debug_assert_matches;
 
 #[derive(PartialEq, Clone, Default, Debug)]
 pub struct Expression {
@@ -568,7 +569,11 @@ impl<'a> State<'a> {
                     todo!()
                 }
                 LexerToken::Numeric(base, _, num) => {
-                    let Some(number) = ComplexElement::parse_number(base.unwrap_or(10), num) else {
+                    let Some(number) = ComplexElement::parse_number(
+                        ComplexType::default(),
+                        base.unwrap_or(10),
+                        num,
+                    ) else {
                         return Err(ParseErrorInner::NumberOutOfRange.range(0..0));
                     };
                     self.push_number(number);
@@ -637,7 +642,7 @@ impl<'a> State<'a> {
 }
 pub(crate) fn get_conversion_type(word: &str) -> Option<NumberType> {
     Some(match word {
-        "float" => NumberType::Complex(ComplexType::Arbitrary(512)),
+        "float" => NumberType::Complex(ComplexType::Arbitrary(DEFAULT_PREC, DEFAULT_PREC)),
         "f128" => NumberType::Complex(ComplexType::F128),
         "f64" => NumberType::Complex(ComplexType::F64),
         "f32" => NumberType::Complex(ComplexType::F32),
@@ -648,7 +653,7 @@ pub(crate) fn get_conversion_type(word: &str) -> Option<NumberType> {
         _ if let Some(num) = word.strip_prefix("float")
             && let Ok(prec) = num.parse() =>
         {
-            NumberType::Complex(ComplexType::Arbitrary(prec))
+            NumberType::Complex(ComplexType::Arbitrary(prec, prec))
         }
         _ => return None,
     })

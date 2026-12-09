@@ -1,3 +1,5 @@
+use malachite::base::num::conversion::string::options::FromSciStringOptions;
+use malachite::base::num::conversion::traits::FromSciString;
 use malachite::base::num::logic::traits::SignificantBits as _;
 use malachite::float::BigExponentFloat;
 pub const DEFAULT_PREC: u64 = 512;
@@ -7,6 +9,21 @@ pub struct BigFloat {
     pub prec: u64,
 }
 impl BigFloat {
+    pub fn parse(base: u8, prec: u64, str: &str) -> Option<Self> {
+        let mut options = FromSciStringOptions::default();
+        options.set_base(base);
+        let float = BigExponentFloat::from_sci_string_with_options(str, options)?;
+        Some(Self::new(float, prec))
+    }
+    pub fn new(float: BigExponentFloat, prec: u64) -> Self {
+        Self { float, prec }.with_new_prec()
+    }
+    pub fn new_prec(prec: u64) -> Self {
+        Self {
+            float: BigExponentFloat::default(),
+            prec,
+        }
+    }
     pub fn max_prec(&self, other: &Self) -> u64 {
         Self::max_prec_many([self, other])
     }

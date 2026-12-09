@@ -1,4 +1,4 @@
-use crate::matrix::dense::{MatrixDimension, MatrixIndex, Matrix};
+use crate::matrix::dense::{Matrix, MatrixDimension, MatrixIndex};
 use crate::operations::checked::{
     CheckedAddAssign, CheckedMulAssign, CheckedSubAssign, CheckedSum,
 };

@@ -3,10 +3,11 @@ use crate::float::arbitrary::BigFloat;
 use crate::fraction::def::Fraction;
 use crate::matrix::dense::Matrix;
 use crate::units::def::Units;
+use fraction::Num;
 use malachite::Rational;
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum ComplexType {
-    Arbitrary(u64),
+    Arbitrary(u64, u64),
     F128,
     F64,
     F32,
@@ -61,4 +62,33 @@ pub enum RationalElementMatrix {
     U128(Matrix<Fraction<u128>>),
     U64(Matrix<Fraction<u64>>),
     U32(Matrix<Fraction<u32>>),
+}
+impl ComplexElement {
+    pub fn parse_number(ty: ComplexType, base: u8, str: &str) -> Option<Self> {
+        Some(match ty {
+            ComplexType::Arbitrary(r, i) => Self::Arbitrary(Units::new(Complex::new(
+                BigFloat::parse(base, r, str)?,
+                BigFloat::new_prec(i),
+            ))),
+            ComplexType::F128 => {
+                todo!()
+            }
+            ComplexType::F64 => Self::F64(Units::new(Complex::real(
+                f64::from_str_radix(str, base as u32).ok()?,
+            ))),
+            ComplexType::F32 => Self::F32(Units::new(Complex::real(
+                f32::from_str_radix(str, base as u32).ok()?,
+            ))),
+        })
+    }
+    pub fn ty(&self) -> ComplexType {
+        match self {
+            ComplexElement::Arbitrary(n) => {
+                ComplexType::Arbitrary(n.number.re.prec, n.number.im.prec)
+            }
+            ComplexElement::F128(_) => ComplexType::F128,
+            ComplexElement::F64(_) => ComplexType::F64,
+            ComplexElement::F32(_) => ComplexType::F32,
+        }
+    }
 }
