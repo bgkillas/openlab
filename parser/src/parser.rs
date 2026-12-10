@@ -613,7 +613,9 @@ impl<'a> State<'a> {
                 LexerToken::Word("false") => {
                     self.push_type(Type::Bool(false));
                 }
-                LexerToken::Word(str) if let Some(num) = Dimension::parse(options, str) => {
+                LexerToken::Word(str)
+                    if let Some(num) = Dimension::parse(options, ComplexType::default(), str) =>
+                {
                     self.push_number(num);
                 }
                 t if let Some(op) = OperatorToken::parse(self, t, tokens) => {

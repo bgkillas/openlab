@@ -502,48 +502,28 @@ impl_operator!(Sub, sub, CheckedSubAssign, checked_sub_assign);
 impl NegAssign for Number {
     fn neg_assign(&mut self) {
         match self {
-            Self::Complex(c) => {
-                c.neg_assign();
-            }
-            Self::Rational(c) => {
-                c.neg_assign();
-            }
+            Self::Complex(c) => c.neg_assign(),
+            Self::Rational(c) => c.neg_assign(),
         }
     }
 }
 impl NegAssign for ComplexElement {
     fn neg_assign(&mut self) {
         match self {
-            Self::Arbitrary(a) => {
-                a.neg_assign();
-            }
-            Self::F128(a) => {
-                todo!()
-            }
-            Self::F64(a) => {
-                a.neg_assign();
-            }
-            Self::F32(a) => {
-                a.neg_assign();
-            }
+            Self::Arbitrary(a) => a.neg_assign(),
+            Self::F128(_) => todo!(),
+            Self::F64(a) => a.neg_assign(),
+            Self::F32(a) => a.neg_assign(),
         }
     }
 }
 impl NegAssign for RationalElement {
     fn neg_assign(&mut self) {
         match self {
-            Self::Arbitrary(a) => {
-                a.neg_assign();
-            }
-            Self::U128(a) => {
-                a.neg_assign();
-            }
-            Self::U64(a) => {
-                a.neg_assign();
-            }
-            Self::U32(a) => {
-                a.neg_assign();
-            }
+            Self::Arbitrary(a) => a.neg_assign(),
+            Self::U128(a) => a.neg_assign(),
+            Self::U64(a) => a.neg_assign(),
+            Self::U32(a) => a.neg_assign(),
         }
     }
 }

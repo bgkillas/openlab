@@ -5,7 +5,7 @@ use std::env::args;
 fn main() {
     let mut args = args();
     args.next();
-    let expr = args.next().unwrap();
+    let Some(expr) = args.next() else { return };
     let config_dir = dirs::config_dir().map(|c| c.join("openlab"));
     let config_dir_path = config_dir.as_deref();
     let options = ParserOptions::new(config_dir_path);

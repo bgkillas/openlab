@@ -2,7 +2,8 @@ use crate::options::ParserOptions;
 use core::f64::consts::PI;
 use core::fmt::Debug;
 use jzon::JsonValue;
-use number::number::def::ComplexElement;
+use number::num;
+use number::number::def::{ComplexElement, ComplexType};
 use number::units::def::SimdUnits;
 use parser_macros::units;
 use std::fs;
@@ -11,7 +12,6 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::mem::variant_count;
 use std::sync::Mutex;
 use std::time::SystemTime;
-
 #[derive(Debug)]
 #[repr(u8)]
 pub enum Dimension {
@@ -209,13 +209,12 @@ impl From<u8> for Dimension {
     }
 }
 impl Prefix {
-    pub fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
-        todo!()
-        /*match self {
-            Self::None => Some(1.0),
-            Self::Metric(m) => m.get(options),
-            Self::Binary(b) => b.get(options),
-        }*/
+    pub fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
+        match self {
+            Self::None => Some(num!(ty, 1.0)),
+            Self::Metric(m) => m.get(options, ty),
+            Self::Binary(b) => b.get(options, ty),
+        }
     }
     pub fn parse(s: &str) -> Option<(Self, Unit)> {
         if let Some((pre, post)) = BinaryPrefix::parse_prefix(s, |str| Unit::parse(str).is_some())
@@ -283,34 +282,33 @@ impl UnitBucket for MetricPrefix {
     fn units(self) -> SimdUnits {
         SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Quetta => 1e30,
-            Self::Ronna => 1e27,
-            Self::Yotta => 1e24,
-            Self::Zetta => 1e21,
-            Self::Exa => 1e18,
-            Self::Peta => 1e15,
-            Self::Tera => 1e12,
-            Self::Giga => 1e9,
-            Self::Mega => 1e6,
-            Self::Kilo => 1e3,
-            Self::Hecto => 1e2,
-            Self::Deca => 1e1,
-            Self::Deci => 1e-1,
-            Self::Centi => 1e-2,
-            Self::Milli => 1e-3,
-            Self::Micro => 1e-6,
-            Self::Nano => 1e-9,
-            Self::Pico => 1e-12,
-            Self::Femto => 1e-15,
-            Self::Atto => 1e-18,
-            Self::Zepto => 1e-21,
-            Self::Yocto => 1e-24,
-            Self::Ronto => 1e-27,
-            Self::Quecto => 1e-30,
-        })*/
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
+        Some(match self {
+            Self::Quetta => num!(ty, 1e30),
+            Self::Ronna => num!(ty, 1e27),
+            Self::Yotta => num!(ty, 1e24),
+            Self::Zetta => num!(ty, 1e21),
+            Self::Exa => num!(ty, 1e18),
+            Self::Peta => num!(ty, 1e15),
+            Self::Tera => num!(ty, 1e12),
+            Self::Giga => num!(ty, 1e9),
+            Self::Mega => num!(ty, 1e6),
+            Self::Kilo => num!(ty, 1e3),
+            Self::Hecto => num!(ty, 1e2),
+            Self::Deca => num!(ty, 1e1),
+            Self::Deci => num!(ty, 1e-1),
+            Self::Centi => num!(ty, 1e-2),
+            Self::Milli => num!(ty, 1e-3),
+            Self::Micro => num!(ty, 1e-6),
+            Self::Nano => num!(ty, 1e-9),
+            Self::Pico => num!(ty, 1e-12),
+            Self::Femto => num!(ty, 1e-15),
+            Self::Atto => num!(ty, 1e-18),
+            Self::Zepto => num!(ty, 1e-21),
+            Self::Yocto => num!(ty, 1e-24),
+            Self::Ronto => num!(ty, 1e-27),
+            Self::Quecto => num!(ty, 1e-30),
+        })
     }
 }
 impl MetricPrefix {
@@ -366,7 +364,7 @@ impl UnitBucket for BinaryPrefix {
     fn units(self) -> SimdUnits {
         SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Kibi => Float::powi(1024.0, 1),
@@ -414,9 +412,9 @@ pub enum Length {
 pub trait UnitBucket: Copy + PartialEq + Debug {
     fn parse(s: &str) -> Option<Self>;
     fn units(self) -> SimdUnits;
-    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement>;
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
-        let mut float = self.get(options)?;
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement>;
+    fn get_scaled(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
+        let mut float = self.get(options, ty)?;
         let units = self.units();
         for (i, &u) in units.as_array().iter().enumerate() {
             if u != 0.0 {
@@ -474,30 +472,30 @@ impl UnitBucket for Unit {
             Self::AngleUnit(u) => u.units(),
         }
     }
-    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         match self {
-            Self::TimeUnit(u) => u.get(options),
-            Self::DistanceUnit(u) => u.get(options),
-            Self::MassUnit(u) => u.get(options),
-            Self::CurrentUnit(u) => u.get(options),
-            Self::TemperatureUnit(u) => u.get(options),
-            Self::AmountUnit(u) => u.get(options),
-            Self::LuminousIntensityUnit(u) => u.get(options),
-            Self::CurrencyUnit(u) => u.get(options),
-            Self::AngleUnit(u) => u.get(options),
+            Self::TimeUnit(u) => u.get(options, ty),
+            Self::DistanceUnit(u) => u.get(options, ty),
+            Self::MassUnit(u) => u.get(options, ty),
+            Self::CurrentUnit(u) => u.get(options, ty),
+            Self::TemperatureUnit(u) => u.get(options, ty),
+            Self::AmountUnit(u) => u.get(options, ty),
+            Self::LuminousIntensityUnit(u) => u.get(options, ty),
+            Self::CurrencyUnit(u) => u.get(options, ty),
+            Self::AngleUnit(u) => u.get(options, ty),
         }
     }
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get_scaled(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         match self {
-            Self::TimeUnit(u) => u.get_scaled(options),
-            Self::DistanceUnit(u) => u.get_scaled(options),
-            Self::MassUnit(u) => u.get_scaled(options),
-            Self::CurrentUnit(u) => u.get_scaled(options),
-            Self::TemperatureUnit(u) => u.get_scaled(options),
-            Self::AmountUnit(u) => u.get_scaled(options),
-            Self::LuminousIntensityUnit(u) => u.get_scaled(options),
-            Self::CurrencyUnit(u) => u.get_scaled(options),
-            Self::AngleUnit(u) => u.get_scaled(options),
+            Self::TimeUnit(u) => u.get_scaled(options, ty),
+            Self::DistanceUnit(u) => u.get_scaled(options, ty),
+            Self::MassUnit(u) => u.get_scaled(options, ty),
+            Self::CurrentUnit(u) => u.get_scaled(options, ty),
+            Self::TemperatureUnit(u) => u.get_scaled(options, ty),
+            Self::AmountUnit(u) => u.get_scaled(options, ty),
+            Self::LuminousIntensityUnit(u) => u.get_scaled(options, ty),
+            Self::CurrencyUnit(u) => u.get_scaled(options, ty),
+            Self::AngleUnit(u) => u.get_scaled(options, ty),
         }
     }
     fn to_short(self) -> &'static str {
@@ -547,7 +545,7 @@ impl UnitBucket for TimeUnit {
         arr[Dimension::Time.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Planck => 5.39124760e-44,
@@ -582,7 +580,7 @@ impl UnitBucket for DistanceUnit {
         arr[Dimension::Distance.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Planck => 1.61625518e-35,
@@ -612,7 +610,7 @@ impl UnitBucket for MassUnit {
         arr[Dimension::Mass.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Planck => 2.17643424e-8,
@@ -634,7 +632,7 @@ impl UnitBucket for CurrentUnit {
         arr[Dimension::Current.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Amperage => 1.0,
@@ -655,7 +653,7 @@ impl UnitBucket for TemperatureUnit {
         arr[Dimension::Temperature.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Planck => 1.41678416e32,
@@ -678,7 +676,7 @@ impl UnitBucket for AmountUnit {
         arr[Dimension::Amount.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Unit | Self::Mole | Self::Bit => 1.0,
@@ -696,7 +694,7 @@ impl UnitBucket for LuminousIntensityUnit {
         arr[Dimension::LuminousIntensity.discriminant()] = 1.0;
         simd
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Candela => 1.0,
@@ -735,7 +733,7 @@ impl UnitBucket for CurrencyUnit {
         arr[Dimension::Currency.discriminant()] = 1.0;
         simd
     }
-    fn get(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         if let Some(currency) = CURRENCY.lock().unwrap().as_ref() {
             return Some(currency[self.discriminant()].clone());
         }
@@ -841,7 +839,7 @@ impl UnitBucket for AngleUnit {
     fn units(self) -> SimdUnits {
         SimdUnits::default()
     }
-    fn get(self, _: ParserOptions<'_>) -> Option<ComplexElement> {
+    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
         todo!()
         /*Some(match self {
             Self::Rad => 1.0,
@@ -849,8 +847,8 @@ impl UnitBucket for AngleUnit {
             Self::Grad => PI / 200.0,
         })*/
     }
-    fn get_scaled(self, options: ParserOptions<'_>) -> Option<ComplexElement> {
-        let mut float = self.get(options)?;
+    fn get_scaled(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
+        let mut float = self.get(options, ty)?;
         todo!()
         /*float /= options.get(Dimension::Angle)?;
         Some(float)*/
@@ -860,17 +858,18 @@ impl Dimension {
     pub fn discriminant(self) -> usize {
         unsafe { core::mem::transmute::<Self, u8>(self) }.strict_cast()
     }
-    pub fn parse(options: ParserOptions<'_>, s: &str) -> Option<ComplexElement> {
+    pub fn parse(options: ParserOptions<'_>, ty: ComplexType, s: &str) -> Option<ComplexElement> {
         let (prefix, unit) = Prefix::parse(s)?;
-        Self::number_inner(options, prefix, unit)
+        Self::number_inner(options, ty, prefix, unit)
     }
     pub fn number_inner(
         options: ParserOptions<'_>,
+        ty: ComplexType,
         prefix: Prefix,
         unit: Unit,
     ) -> Option<ComplexElement> {
         let units = unit.units();
-        let mult = unit.get_scaled(options)?;
+        let mult = unit.get_scaled(options, ty)?;
         todo!()
         /*let number = ComplexElement::real(mult * prefix.get(options)?);
         Some(ComplexElement::new(number, units))*/

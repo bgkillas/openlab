@@ -12,6 +12,7 @@ impl BigFloat {
     pub fn parse(base: u8, prec: u64, str: &str) -> Option<Self> {
         let mut options = FromSciStringOptions::default();
         options.set_base(base);
+        //TODO prec
         let float = BigExponentFloat::from_sci_string_with_options(str, options)?;
         Some(Self::new(float, prec))
     }

@@ -100,3 +100,54 @@ impl Default for NumberMatrix {
         todo!()
     }
 }
+#[macro_export]
+macro_rules! num {
+    ($ty:expr, $re:literal) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::parse(10, r, stringify!($re)).unwrap(),
+                        $crate::float::arbitrary::BigFloat::new_prec(i),
+                    ),
+                ))
+            }
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real($re)),
+            ),
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real($re)),
+            ),
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real($re)),
+            ),
+        }
+    };
+    ($ty:expr, $re:literal, $im:literal) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::parse(10, r, stringify!($re)).unwrap(),
+                        $crate::float::arbitrary::BigFloat::parse(10, r, stringify!($im)).unwrap(),
+                    ),
+                ))
+            }
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::new($re, $im)),
+            ),
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::new($re, $im)),
+            ),
+            #[allow(clippy::lossy_float_literal)]
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::new($re, $im)),
+            ),
+        }
+    };
+}
