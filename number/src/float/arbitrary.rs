@@ -1,5 +1,5 @@
 use malachite::base::num::conversion::string::options::FromSciStringOptions;
-use malachite::base::num::conversion::traits::FromSciString;
+use malachite::base::num::conversion::traits::FromSciString as _;
 use malachite::base::num::logic::traits::SignificantBits as _;
 use malachite::float::BigExponentFloat;
 pub const DEFAULT_PREC: u64 = 512;

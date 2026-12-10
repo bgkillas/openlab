@@ -1,11 +1,11 @@
 use core::marker::PhantomData;
 use core::ptr::NonNull;
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Default, Clone, PartialEq, Debug)]
 pub struct Matrix<T> {
     pub elems: Vec<T>,
     pub dim: MatrixDimension,
 }
-#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
+#[derive(Default, Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub struct MatrixDimension {
     pub width: usize,
     pub height: usize,

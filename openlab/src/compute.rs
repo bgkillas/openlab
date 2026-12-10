@@ -3,11 +3,8 @@ use core::mem;
 use core::ops::{Add, Div, Mul, Sub};
 use core::ops::{ControlFlow, FromResidual, Residual, Try};
 use parser::functions::Function;
-use parser::number::matrix::dense::Matrix;
-use parser::number::matrix::size::MatrixDimension;
-use parser::number::number::Number;
-use parser::number::traits::number::NumberImpl as _;
-use parser::number::traits::pow::{Pow, Root};
+use parser::number::matrix::dense::{Matrix, MatrixDimension};
+use parser::number::number::def::{Number, NumberMatrix};
 use parser::operators::Operator;
 use parser::parser::{Block, BlockToken, Expression, ExpressionToken};
 use parser::types::Type;
@@ -222,10 +219,12 @@ impl<'a, S: Write> Compute<'a, S> {
                 inputs.next()?.number()?
             };
         }
+        todo!()
+        /*
         match fun {
             Function::Vector(i) => {
                 if i == 0 {
-                    Some(Type::Number(Number::Matrix(Matrix::default())))
+                    Some(Type::Matrix(NumberMatrix::default()))
                 } else {
                     let first = next!();
                     let number_inputs = inputs.filter_map(|t| match t {
@@ -238,13 +237,13 @@ impl<'a, S: Write> Compute<'a, S> {
                             let mut new_iter = iter::once(Number::Complex(c)).chain(number_inputs);
                             Matrix::new_with_try(dim, |_, _| new_iter.next()?.complex())?
                         }
-                        Type::Number(Number::Matrix(m)) if m.dimension.height == 1 => {
-                            let dim = MatrixDimension::new(m.dimension.width, i.strict_cast());
+                        Type::Matrix(m) if m.dim.height == 1 => {
+                            let dim = MatrixDimension::new(m.dim.width, i.strict_cast());
                             let mut new_iter = iter::once(Number::Matrix(m)).chain(number_inputs);
                             Matrix::from_rows_try(dim, |_, _| new_iter.next()?.matrix())?
                         }
-                        Type::Number(Number::Matrix(m)) if m.dimension.width == 1 => {
-                            let dim = MatrixDimension::new(i.strict_cast(), m.dimension.height);
+                        Type::Matrix(m) if m.dim.width == 1 => {
+                            let dim = MatrixDimension::new(i.strict_cast(), m.dim.height);
                             let mut new_iter = iter::once(Number::Matrix(m)).chain(number_inputs);
                             Matrix::from_cols_try(dim, |_, _| new_iter.next()?.matrix())?
                         }
@@ -362,6 +361,7 @@ impl<'a, S: Write> Compute<'a, S> {
             },
             _ => todo!(),
         }
+        */
     }
 }
 #[derive(Clone, Copy, Default, Debug)]

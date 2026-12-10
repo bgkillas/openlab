@@ -3,7 +3,7 @@ use crate::float::arbitrary::BigFloat;
 use crate::fraction::def::Fraction;
 use crate::matrix::dense::Matrix;
 use crate::units::def::Units;
-use fraction::Num;
+use fraction::Num as _;
 use malachite::Rational;
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum ComplexType {
@@ -74,21 +74,29 @@ impl ComplexElement {
                 todo!()
             }
             ComplexType::F64 => Self::F64(Units::new(Complex::real(
-                f64::from_str_radix(str, base as u32).ok()?,
+                f64::from_str_radix(str, u32::from(base)).ok()?,
             ))),
             ComplexType::F32 => Self::F32(Units::new(Complex::real(
-                f32::from_str_radix(str, base as u32).ok()?,
+                f32::from_str_radix(str, u32::from(base)).ok()?,
             ))),
         })
     }
     pub fn ty(&self) -> ComplexType {
         match self {
-            ComplexElement::Arbitrary(n) => {
-                ComplexType::Arbitrary(n.number.re.prec, n.number.im.prec)
-            }
-            ComplexElement::F128(_) => ComplexType::F128,
-            ComplexElement::F64(_) => ComplexType::F64,
-            ComplexElement::F32(_) => ComplexType::F32,
+            Self::Arbitrary(n) => ComplexType::Arbitrary(n.number.re.prec, n.number.im.prec),
+            Self::F128(_) => ComplexType::F128,
+            Self::F64(_) => ComplexType::F64,
+            Self::F32(_) => ComplexType::F32,
         }
+    }
+}
+impl Default for Number {
+    fn default() -> Self {
+        todo!()
+    }
+}
+impl Default for NumberMatrix {
+    fn default() -> Self {
+        todo!()
     }
 }

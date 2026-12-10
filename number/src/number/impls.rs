@@ -5,6 +5,7 @@ use crate::number::def::{
 };
 use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
 use core::ops::{Add, Sub};
+use malachite::base::num::arithmetic::traits::NegAssign;
 impl Default for ComplexType {
     fn default() -> Self {
         Self::Arbitrary(DEFAULT_PREC, DEFAULT_PREC)
@@ -498,3 +499,51 @@ macro_rules! impl_operator {
 impl_operator!(Add, add, CheckedAddAssign, checked_add_assign);
 impl_operator!(Sub, sub, CheckedSubAssign, checked_sub_assign);
 //impl_operator!(Mul, mul, CheckedMulAssign, checked_mul_assign);
+impl NegAssign for Number {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Complex(c) => {
+                c.neg_assign();
+            }
+            Self::Rational(c) => {
+                c.neg_assign();
+            }
+        }
+    }
+}
+impl NegAssign for ComplexElement {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Arbitrary(a) => {
+                a.neg_assign();
+            }
+            Self::F128(a) => {
+                todo!()
+            }
+            Self::F64(a) => {
+                a.neg_assign();
+            }
+            Self::F32(a) => {
+                a.neg_assign();
+            }
+        }
+    }
+}
+impl NegAssign for RationalElement {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Arbitrary(a) => {
+                a.neg_assign();
+            }
+            Self::U128(a) => {
+                a.neg_assign();
+            }
+            Self::U64(a) => {
+                a.neg_assign();
+            }
+            Self::U32(a) => {
+                a.neg_assign();
+            }
+        }
+    }
+}

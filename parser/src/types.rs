@@ -1,10 +1,10 @@
 use number::matrix::dense::{MatrixDimension, MatrixIndex};
-use number::number::def::Number;
+use number::number::def::{Number, NumberMatrix};
 
 #[derive(PartialEq, Clone, Debug)]
 pub enum Type {
     Number(Number),
-    //Matrix<NumberMatrix>,
+    Matrix(NumberMatrix),
     List(Vec<Self>),
     Bool(bool),
     Function(u32),
