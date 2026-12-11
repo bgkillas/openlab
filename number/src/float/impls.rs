@@ -4,7 +4,7 @@ use core::ops::AddAssign;
 use core::ops::Neg;
 use core::ops::{Add, Div, Mul, Sub};
 use core::ops::{MulAssign, SubAssign};
-use malachite::base::num::arithmetic::traits::{NegAssign, Reciprocal};
+use malachite::base::num::arithmetic::traits::{NegAssign, Pow, Reciprocal};
 use malachite::float::BigExponentFloat;
 impl Default for BigFloat {
     fn default() -> Self {
@@ -120,5 +120,11 @@ impl Product<Self> for BigFloat {
     {
         let first = iter.next().unwrap_or_default();
         iter.fold(first, |sum, b| sum * b)
+    }
+}
+impl Pow<i64> for BigFloat {
+    type Output = Self;
+    fn pow(self, exp: i64) -> Self::Output {
+        self.with_prec_unary(|v, p| v.pow_s_prec(exp, p * exp.unsigned_abs()).0)
     }
 }

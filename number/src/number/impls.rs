@@ -4,6 +4,7 @@ use crate::number::def::{
     RationalElementMatrix,
 };
 use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
+use core::ops::Neg;
 use core::ops::{Add, Sub};
 use malachite::base::num::arithmetic::traits::NegAssign;
 impl Default for ComplexType {
@@ -525,5 +526,75 @@ impl NegAssign for RationalElement {
             Self::U64(a) => a.neg_assign(),
             Self::U32(a) => a.neg_assign(),
         }
+    }
+}
+impl NegAssign for NumberMatrix {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Complex(c) => c.neg_assign(),
+            Self::Rational(c) => c.neg_assign(),
+        }
+    }
+}
+impl NegAssign for ComplexElementMatrix {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Arbitrary(a) => a.neg_assign(),
+            Self::F128(_) => todo!(),
+            Self::F64(a) => a.neg_assign(),
+            Self::F32(a) => a.neg_assign(),
+        }
+    }
+}
+impl NegAssign for RationalElementMatrix {
+    fn neg_assign(&mut self) {
+        match self {
+            Self::Arbitrary(a) => a.neg_assign(),
+            Self::U128(a) => a.neg_assign(),
+            Self::U64(a) => a.neg_assign(),
+            Self::U32(a) => a.neg_assign(),
+        }
+    }
+}
+impl Neg for Number {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
+    }
+}
+impl Neg for NumberMatrix {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
+    }
+}
+impl Neg for ComplexElement {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
+    }
+}
+impl Neg for ComplexElementMatrix {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
+    }
+}
+impl Neg for RationalElement {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
+    }
+}
+impl Neg for RationalElementMatrix {
+    type Output = Self;
+    fn neg(mut self) -> Self::Output {
+        self.neg_assign();
+        self
     }
 }

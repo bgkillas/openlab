@@ -1,0 +1,12 @@
+use crate::number::def::ComplexElement;
+use malachite::base::num::arithmetic::traits::Pow;
+impl ComplexElement {
+    pub fn powi(self, pow: i64) -> Self {
+        match self {
+            Self::Arbitrary(a) => Self::Arbitrary(a.pow(pow)),
+            Self::F128(_) => todo!(),
+            Self::F64(a) => Self::F64(a.pow(pow)),
+            Self::F32(a) => Self::F32(a.pow(pow)),
+        }
+    }
+}

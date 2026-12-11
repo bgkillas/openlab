@@ -364,20 +364,19 @@ impl UnitBucket for BinaryPrefix {
     fn units(self) -> SimdUnits {
         SimdUnits::default()
     }
-    fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Kibi => Float::powi(1024.0, 1),
-            Self::Mebi => Float::powi(1024.0, 2),
-            Self::Gibi => Float::powi(1024.0, 3),
-            Self::Tebi => Float::powi(1024.0, 4),
-            Self::Pebi => Float::powi(1024.0, 5),
-            Self::Exbi => Float::powi(1024.0, 6),
-            Self::Zebi => Float::powi(1024.0, 7),
-            Self::Yobi => Float::powi(1024.0, 8),
-            Self::Robi => Float::powi(1024.0, 9),
-            Self::Quebi => Float::powi(1024.0, 10),
-        })*/
+    fn get(self, _: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
+        Some(match self {
+            Self::Kibi => num!(ty, 1024.0).powi(1),
+            Self::Mebi => num!(ty, 1024.0).powi(2),
+            Self::Gibi => num!(ty, 1024.0).powi(3),
+            Self::Tebi => num!(ty, 1024.0).powi(4),
+            Self::Pebi => num!(ty, 1024.0).powi(5),
+            Self::Exbi => num!(ty, 1024.0).powi(6),
+            Self::Zebi => num!(ty, 1024.0).powi(7),
+            Self::Yobi => num!(ty, 1024.0).powi(8),
+            Self::Robi => num!(ty, 1024.0).powi(9),
+            Self::Quebi => num!(ty, 1024.0).powi(10),
+        })
     }
 }
 impl BinaryPrefix {

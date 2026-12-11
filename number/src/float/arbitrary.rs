@@ -1,7 +1,7 @@
 use malachite::base::num::conversion::string::options::FromSciStringOptions;
-use malachite::base::num::conversion::traits::FromSciString as _;
 use malachite::base::num::logic::traits::SignificantBits as _;
 use malachite::float::BigExponentFloat;
+use std::cmp::Ordering;
 pub const DEFAULT_PREC: u64 = 512;
 #[derive(Clone, Debug)]
 pub struct BigFloat {
@@ -9,11 +9,18 @@ pub struct BigFloat {
     pub prec: u64,
 }
 impl BigFloat {
+    pub fn sqrt(self) -> Self {
+        self.with_prec_unary(|v, p| v.sqrt_prec(p).0)
+    }
+    pub fn atan2(self, x: Self) -> Self {
+        self.with_prec(x, |y, x, p| y.atan2_prec(x, p).0)
+    }
     pub fn parse(base: u8, prec: u64, str: &str) -> Option<Self> {
         let mut options = FromSciStringOptions::default();
         options.set_base(base);
-        //TODO prec
-        let float = BigExponentFloat::from_sci_string_with_options(str, options)?;
+        let (float, order) =
+            BigExponentFloat::from_sci_string_with_options_prec(str, options, u64::MAX)?;
+        debug_assert_eq!(order, Ordering::Equal);
         Some(Self::new(float, prec))
     }
     pub fn new(float: BigExponentFloat, prec: u64) -> Self {

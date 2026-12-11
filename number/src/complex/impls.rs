@@ -1,4 +1,6 @@
 use crate::complex::def::Complex;
+use crate::complex::funs::ComplexFuns;
+use crate::float::arbitrary::BigFloat;
 use core::ops::Add;
 use core::ops::AddAssign;
 use core::ops::Div;
@@ -7,7 +9,8 @@ use core::ops::Mul;
 use core::ops::MulAssign;
 use core::ops::Neg;
 use core::ops::{Sub, SubAssign};
-use malachite::base::num::arithmetic::traits::NegAssign;
+use malachite::base::num::arithmetic::traits::{NegAssign, Pow};
+
 macro_rules! impl_add_operator {
     ($tr:ident, $f:ident, $tra:ident, $fa:ident) => {
         impl<T: $tr<T, Output = T>> $tr<Self> for Complex<T> {
@@ -265,5 +268,18 @@ impl<T: NegAssign> NegAssign for Complex<T> {
     fn neg_assign(&mut self) {
         self.re.neg_assign();
         self.im.neg_assign();
+    }
+}
+impl<T: Pow<i64> + Clone> Pow<i64> for Complex<T> {
+    type Output = Self;
+    fn pow(self, exp: i64) -> Self::Output {
+        todo!()
+    }
+}
+impl ComplexFuns<BigFloat> for Complex<BigFloat> {
+    fn to_polar(self) -> (BigFloat, BigFloat) {
+        let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
+        let t = self.re.atan2(self.im);
+        (r, t)
     }
 }
