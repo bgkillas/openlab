@@ -64,7 +64,7 @@ pub enum RationalElementMatrix {
     U32(Matrix<Fraction<u32>>),
 }
 impl ComplexElement {
-    pub fn parse_number(ty: ComplexType, base: u8, str: &str) -> Option<Self> {
+    pub fn parse(ty: ComplexType, base: u8, str: &str) -> Option<Self> {
         Some(match ty {
             ComplexType::Arbitrary(r, i) => Self::Arbitrary(Units::new(Complex::new(
                 BigFloat::parse(base, r, str)?,
@@ -78,6 +78,25 @@ impl ComplexElement {
             ))),
             ComplexType::F32 => Self::F32(Units::new(Complex::real(
                 f32::from_str_radix(str, u32::from(base)).ok()?,
+            ))),
+        })
+    }
+    pub fn parse_full(ty: ComplexType, base: u8, re: &str, im: &str) -> Option<Self> {
+        Some(match ty {
+            ComplexType::Arbitrary(r, i) => Self::Arbitrary(Units::new(Complex::new(
+                BigFloat::parse(base, r, re)?,
+                BigFloat::parse(base, i, im)?,
+            ))),
+            ComplexType::F128 => {
+                todo!()
+            }
+            ComplexType::F64 => Self::F64(Units::new(Complex::new(
+                f64::from_str_radix(re, u32::from(base)).ok()?,
+                f64::from_str_radix(im, u32::from(base)).ok()?,
+            ))),
+            ComplexType::F32 => Self::F32(Units::new(Complex::new(
+                f32::from_str_radix(re, u32::from(base)).ok()?,
+                f32::from_str_radix(im, u32::from(base)).ok()?,
             ))),
         })
     }
@@ -149,5 +168,8 @@ macro_rules! num {
                 $crate::units::def::Units::new($crate::complex::def::Complex::new($re, $im)),
             ),
         }
+    };
+    ($ty:expr, 0<$base:literal>$($re:tt)*) => {
+        ComplexElement::parse($ty, $base, stringify!($($re)*)).unwrap()
     };
 }

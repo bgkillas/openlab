@@ -569,11 +569,9 @@ impl<'a> State<'a> {
                     todo!()
                 }
                 LexerToken::Numeric(base, _, num) => {
-                    let Some(number) = ComplexElement::parse_number(
-                        ComplexType::default(),
-                        base.unwrap_or(10),
-                        num,
-                    ) else {
+                    let Some(number) =
+                        ComplexElement::parse(ComplexType::default(), base.unwrap_or(10), num)
+                    else {
                         return Err(ParseErrorInner::NumberOutOfRange.range(0..0));
                     };
                     self.push_number(number);
