@@ -8,11 +8,41 @@ pub struct BigFloat {
     pub prec: u64,
 }
 impl BigFloat {
+    pub fn is_zero(&self) -> bool {
+        self.float.is_zero()
+    }
+    pub fn is_sign_positive(&self) -> bool {
+        self.float.is_sign_positive()
+    }
+    pub fn pi(prec: u64) -> Self {
+        Self {
+            float: BigExponentFloat::pi_prec(prec).0,
+            prec,
+        }
+    }
+    pub fn pi_over_2(prec: u64) -> Self {
+        Self {
+            float: BigExponentFloat::pi_over_2_prec(prec).0,
+            prec,
+        }
+    }
+    pub fn pi_over_4(prec: u64) -> Self {
+        Self {
+            float: BigExponentFloat::pi_over_4_prec(prec).0,
+            prec,
+        }
+    }
     pub fn sqrt(self) -> Self {
         self.with_prec_unary(|v, p| v.sqrt_prec(p).0)
     }
     pub fn atan2(self, x: Self) -> Self {
         self.with_prec(x, |y, x, p| y.atan2_prec(x, p).0)
+    }
+    pub fn sin_cos(self) -> (Self, Self) {
+        self.with_prec_unary_tuple(|v, p| {
+            let (a, b, _, _) = v.sin_cos_prec(p);
+            (a, b)
+        })
     }
     pub fn parse(base: u8, prec: u64, str: &str) -> Option<Self> {
         let mut options = FromSciStringOptions::default();
@@ -177,5 +207,18 @@ impl BigFloat {
         let additional = self.unary_prec();
         f(&mut self.float, additional);
         self.set_new_prec();
+    }
+    #[must_use]
+    pub fn with_prec_unary_tuple<F>(self, f: F) -> (Self, Self)
+    where
+        F: FnOnce(BigExponentFloat, u64) -> (BigExponentFloat, BigExponentFloat),
+    {
+        let prec = self.prec;
+        let additional = self.unary_prec();
+        let (a, b) = f(self.float, additional);
+        (
+            Self { float: a, prec }.with_new_prec(),
+            Self { float: b, prec }.with_new_prec(),
+        )
     }
 }

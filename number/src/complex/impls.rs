@@ -9,7 +9,9 @@ use core::ops::Mul;
 use core::ops::MulAssign;
 use core::ops::Neg;
 use core::ops::{Sub, SubAssign};
+use fraction::Zero;
 use malachite::base::num::arithmetic::traits::{NegAssign, Pow};
+use malachite::base::num::basic::traits::{Pi, PiOver2};
 
 macro_rules! impl_add_operator {
     ($tr:ident, $f:ident, $tra:ident, $fa:ident) => {
@@ -270,16 +272,85 @@ impl<T: NegAssign> NegAssign for Complex<T> {
         self.im.neg_assign();
     }
 }
-impl<T: Pow<i64> + Clone> Pow<i64> for Complex<T> {
+impl<T: Pow<i64, Output = T> + Clone> Pow<i64> for Complex<T>
+where
+    Self: ComplexFuns<T>,
+{
     type Output = Self;
     fn pow(self, exp: i64) -> Self::Output {
-        todo!()
+        let (r, t) = self.to_polar();
+        Self::from_polar(r.pow(exp), t) // *exp
     }
 }
 impl ComplexFuns<BigFloat> for Complex<BigFloat> {
     fn to_polar(self) -> (BigFloat, BigFloat) {
-        let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
-        let t = self.re.atan2(self.im);
-        (r, t)
+        match (self.re.is_zero(), self.im.is_zero()) {
+            (false, true) if self.re.is_sign_positive() => {
+                let prec = self.re.prec;
+                (self.re, BigFloat::new_prec(prec))
+            }
+            (false, true) => {
+                let prec = self.re.prec;
+                (self.re, BigFloat::pi(prec))
+            }
+            (true, false) if self.im.is_sign_positive() => {
+                let prec = self.re.prec;
+                (self.re, BigFloat::pi_over_2(prec))
+            }
+            (true, false) => {
+                let prec = self.re.prec;
+                (self.re, -BigFloat::pi_over_2(prec))
+            }
+            _ => {
+                let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
+                let t = self.re.atan2(self.im);
+                (r, t)
+            }
+        }
+    }
+    fn from_polar(r: BigFloat, t: BigFloat) -> Self {
+        if t.is_zero() {
+            let prec = r.prec;
+            return Self {
+                re: r,
+                im: BigFloat::new_prec(prec),
+            };
+        }
+        let (sin, cos) = t.sin_cos();
+        Self {
+            re: cos * &r,
+            im: sin * r,
+        }
     }
 }
+macro_rules! impl_float {
+    ($ty:ty) => {
+        impl ComplexFuns<$ty> for Complex<$ty> {
+            fn to_polar(self) -> ($ty, $ty) {
+                match (self.re.is_zero(), self.im.is_zero()) {
+                    (false, true) if self.re.is_sign_positive() => (self.re, 0.0),
+                    (false, true) => (self.re, <$ty>::PI),
+                    (true, false) if self.im.is_sign_positive() => (self.re, <$ty>::PI_OVER_2),
+                    (true, false) => (self.re, -<$ty>::PI_OVER_2),
+                    _ => {
+                        let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
+                        let t = self.re.atan2(self.im);
+                        (r, t)
+                    }
+                }
+            }
+            fn from_polar(r: $ty, t: $ty) -> Self {
+                if t.is_zero() {
+                    return Self { re: r, im: 0.0 };
+                }
+                let (sin, cos) = t.sin_cos();
+                Self {
+                    re: cos * &r,
+                    im: sin * r,
+                }
+            }
+        }
+    };
+}
+impl_float!(f64);
+impl_float!(f32);
