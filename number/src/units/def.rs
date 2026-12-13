@@ -1,6 +1,6 @@
+use core::array;
+use core::simd::Simd;
 use malachite::base::num::arithmetic::traits::Pow;
-use std::array;
-use std::simd::Simd;
 #[derive(Copy, Clone, PartialEq, Default, Debug)]
 pub struct Units<T> {
     pub number: T,
@@ -17,10 +17,12 @@ impl<T> Units<T> {
 }
 impl<T: Pow<i64, Output = T>> Pow<i64> for Units<T> {
     type Output = Self;
-    fn pow(self, rhs: i64) -> Self::Output {
+    fn pow(self, exp: i64) -> Self::Output {
         Self {
-            number: self.number.pow(rhs),
-            units: self.units * Simd::from_array(array::from_fn(|_| rhs as f32)),
+            number: self.number.pow(exp),
+            #[expect(clippy::cast_precision_loss)]
+            #[expect(clippy::as_conversions)]
+            units: self.units * Simd::from_array(array::from_fn(|_| exp as f32)),
         }
     }
 }

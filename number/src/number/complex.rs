@@ -1,6 +1,7 @@
 use crate::number::def::ComplexElement;
-use malachite::base::num::arithmetic::traits::Pow;
+use malachite::base::num::arithmetic::traits::Pow as _;
 impl ComplexElement {
+    #[must_use]
     pub fn powi(self, pow: i64) -> Self {
         match self {
             Self::Arbitrary(a) => Self::Arbitrary(a.pow(pow)),

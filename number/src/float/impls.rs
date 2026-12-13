@@ -128,3 +128,11 @@ impl Pow<i64> for BigFloat {
         self.with_prec_unary(|v, p| v.pow_s_prec(exp, p * exp.unsigned_abs()).0)
     }
 }
+impl From<i64> for BigFloat {
+    fn from(value: i64) -> Self {
+        Self {
+            float: BigExponentFloat::from(value),
+            prec: 64,
+        }
+    }
+}

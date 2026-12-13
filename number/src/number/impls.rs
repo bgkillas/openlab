@@ -6,6 +6,7 @@ use crate::number::def::{
 use crate::operations::checked::{CheckedAddAssign, CheckedSubAssign};
 use core::ops::Neg;
 use core::ops::{Add, Sub};
+use core::ops::{Div, Mul};
 use malachite::base::num::arithmetic::traits::NegAssign;
 impl Default for ComplexType {
     fn default() -> Self {
@@ -596,5 +597,29 @@ impl Neg for RationalElementMatrix {
     fn neg(mut self) -> Self::Output {
         self.neg_assign();
         self
+    }
+}
+impl Mul<Self> for ComplexElement {
+    type Output = Option<Self>;
+    fn mul(self, rhs: Self) -> Self::Output {
+        match (self, rhs) {
+            (Self::Arbitrary(a), Self::Arbitrary(b)) => Some(Self::Arbitrary(a * b)),
+            (Self::F128(a), Self::F128(b)) => Some(Self::F128(a * b)),
+            (Self::F64(a), Self::F64(b)) => Some(Self::F64(a * b)),
+            (Self::F32(a), Self::F32(b)) => Some(Self::F32(a * b)),
+            _ => None,
+        }
+    }
+}
+impl Div<Self> for ComplexElement {
+    type Output = Option<Self>;
+    fn div(self, rhs: Self) -> Self::Output {
+        match (self, rhs) {
+            (Self::Arbitrary(a), Self::Arbitrary(b)) => Some(Self::Arbitrary(a / b)),
+            (Self::F128(a), Self::F128(b)) => Some(Self::F128(a / b)),
+            (Self::F64(a), Self::F64(b)) => Some(Self::F64(a / b)),
+            (Self::F32(a), Self::F32(b)) => Some(Self::F32(a / b)),
+            _ => None,
+        }
     }
 }

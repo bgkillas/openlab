@@ -14,6 +14,12 @@ impl BigFloat {
     pub fn is_sign_positive(&self) -> bool {
         self.float.is_sign_positive()
     }
+    pub fn e(prec: u64) -> Self {
+        Self {
+            float: BigExponentFloat::e_prec(prec).0,
+            prec,
+        }
+    }
     pub fn pi(prec: u64) -> Self {
         Self {
             float: BigExponentFloat::pi_prec(prec).0,
@@ -32,11 +38,13 @@ impl BigFloat {
             prec,
         }
     }
+    #[must_use]
     pub fn sqrt(self) -> Self {
         self.with_prec_unary(|v, p| v.sqrt_prec(p).0)
     }
-    pub fn atan2(self, x: Self) -> Self {
-        self.with_prec(x, |y, x, p| y.atan2_prec(x, p).0)
+    #[must_use]
+    pub fn atan2(self, other: Self) -> Self {
+        self.with_prec(other, |y, x, p| y.atan2_prec(x, p).0)
     }
     pub fn sin_cos(self) -> (Self, Self) {
         self.with_prec_unary_tuple(|v, p| {

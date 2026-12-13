@@ -51,9 +51,6 @@ pub enum TimeUnit {
     Month,
     ///365.25 days
     Year,
-    Decade,
-    Century,
-    Millennium,
 }
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 #[repr(u8)]
@@ -534,9 +531,6 @@ impl UnitBucket for TimeUnit {
         "week" => Self::Week,
         "month" => Self::Month,
         "year" => Self::Year,
-        "decade" => Self::Decade,
-        "century" => Self::Century,
-        "millennium" => Self::Millennium,
     );
     fn units(self) -> SimdUnits {
         let mut simd = SimdUnits::default();
@@ -545,20 +539,16 @@ impl UnitBucket for TimeUnit {
         simd
     }
     fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Planck => 5.39124760e-44,
-            Self::Second => 1.0,
-            Self::Minute => 60.0,
-            Self::Hour => 60.0 * 60.0,
-            Self::Day => 24.0 * 60.0 * 60.0,
-            Self::Week => 7.0 * 24.0 * 60.0 * 60.0,
-            Self::Month => 365.25 / 12.0 * 24.0 * 60.0 * 60.0,
-            Self::Year => 365.25 * 24.0 * 60.0 * 60.0,
-            Self::Decade => 10.0 * 365.25 * 24.0 * 60.0 * 60.0,
-            Self::Century => 100.0 * 365.25 * 24.0 * 60.0 * 60.0,
-            Self::Millennium => 1000.0 * 365.25 * 24.0 * 60.0 * 60.0,
-        })*/
+        Some(match self {
+            Self::Planck => num!(ty, 5.39124760e-44),
+            Self::Second => num!(ty, 1.0),
+            Self::Minute => num!(ty, 60.0),
+            Self::Hour => num!(ty, 3600.0),
+            Self::Day => num!(ty, 86400.0),
+            Self::Week => num!(ty, 604800.0),
+            Self::Month => num!(ty, 2629800.0),
+            Self::Year => num!(ty, 31557600.0),
+        })
     }
 }
 impl UnitBucket for DistanceUnit {
@@ -632,10 +622,9 @@ impl UnitBucket for CurrentUnit {
         simd
     }
     fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Amperage => 1.0,
-        })*/
+        Some(match self {
+            Self::Amperage => num!(ty, 1.0),
+        })
     }
 }
 impl UnitBucket for TemperatureUnit {
@@ -676,11 +665,10 @@ impl UnitBucket for AmountUnit {
         simd
     }
     fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Unit | Self::Mole | Self::Bit => 1.0,
-            Self::Byte => 8.0,
-        })*/
+        Some(match self {
+            Self::Unit | Self::Mole | Self::Bit => num!(ty, 1.0),
+            Self::Byte => num!(ty, 8.0),
+        })
     }
 }
 impl UnitBucket for LuminousIntensityUnit {
@@ -694,10 +682,9 @@ impl UnitBucket for LuminousIntensityUnit {
         simd
     }
     fn get(self, options: ParserOptions<'_>, ty: ComplexType) -> Option<ComplexElement> {
-        todo!()
-        /*Some(match self {
-            Self::Candela => 1.0,
-        })*/
+        Some(match self {
+            Self::Candela => num!(ty, 1.0),
+        })
     }
 }
 impl UnitBucket for CurrencyUnit {

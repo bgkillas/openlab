@@ -9,9 +9,9 @@ use core::ops::Mul;
 use core::ops::MulAssign;
 use core::ops::Neg;
 use core::ops::{Sub, SubAssign};
-use fraction::Zero;
+use fraction::Zero as _;
 use malachite::base::num::arithmetic::traits::{NegAssign, Pow};
-use malachite::base::num::basic::traits::{Pi, PiOver2};
+use malachite::base::num::basic::traits::{Pi as _, PiOver2 as _};
 
 macro_rules! impl_add_operator {
     ($tr:ident, $f:ident, $tra:ident, $fa:ident) => {
@@ -272,14 +272,11 @@ impl<T: NegAssign> NegAssign for Complex<T> {
         self.im.neg_assign();
     }
 }
-impl<T: Pow<i64, Output = T> + Clone> Pow<i64> for Complex<T>
-where
-    Self: ComplexFuns<T>,
-{
+impl Pow<i64> for Complex<BigFloat> {
     type Output = Self;
     fn pow(self, exp: i64) -> Self::Output {
         let (r, t) = self.to_polar();
-        Self::from_polar(r.pow(exp), t) // *exp
+        Self::from_polar(r.pow(exp), t * BigFloat::from(exp))
     }
 }
 impl ComplexFuns<BigFloat> for Complex<BigFloat> {
@@ -303,7 +300,7 @@ impl ComplexFuns<BigFloat> for Complex<BigFloat> {
             }
             _ => {
                 let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
-                let t = self.re.atan2(self.im);
+                let t = self.im.atan2(self.re);
                 (r, t)
             }
         }
@@ -334,7 +331,7 @@ macro_rules! impl_float {
                     (true, false) => (self.re, -<$ty>::PI_OVER_2),
                     _ => {
                         let r = (&self.re * &self.re + &self.im * &self.im).sqrt();
-                        let t = self.re.atan2(self.im);
+                        let t = self.im.atan2(self.re);
                         (r, t)
                     }
                 }
@@ -348,6 +345,14 @@ macro_rules! impl_float {
                     re: cos * &r,
                     im: sin * r,
                 }
+            }
+        }
+        impl Pow<i64> for Complex<$ty> {
+            type Output = Self;
+            fn pow(self, exp: i64) -> Self::Output {
+                let (r, t) = self.to_polar();
+                #[allow(clippy::cast_precision_loss)]
+                Self::from_polar(r.pow(exp), t * exp as $ty)
             }
         }
     };

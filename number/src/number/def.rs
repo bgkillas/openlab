@@ -121,6 +121,90 @@ impl Default for NumberMatrix {
 }
 #[macro_export]
 macro_rules! num {
+    ($ty:expr, E) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::e(r),
+                        $crate::float::arbitrary::BigFloat::new_prec(i),
+                    ),
+                ))
+            }
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f128::consts::E)),
+            ),
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f64::consts::E)),
+            ),
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f32::consts::E)),
+            ),
+        }
+    };
+    ($ty:expr, PI / 4) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::pi_over_4(r),
+                        $crate::float::arbitrary::BigFloat::new_prec(i),
+                    ),
+                ))
+            }
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f128::consts::FRAC_PI_4)),
+            ),
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f64::consts::FRAC_PI_4)),
+            ),
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f32::consts::FRAC_PI_4)),
+            ),
+        }
+    };
+    ($ty:expr, PI / 2) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::pi_over_2(r),
+                        $crate::float::arbitrary::BigFloat::new_prec(i),
+                    ),
+                ))
+            }
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f128::consts::FRAC_PI_2)),
+            ),
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f64::consts::FRAC_PI_2)),
+            ),
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f32::consts::FRAC_PI_2)),
+            ),
+        }
+    };
+    ($ty:expr, PI) => {
+        match $ty {
+            $crate::number::def::ComplexType::Arbitrary(r, i) => {
+                $crate::number::def::ComplexElement::Arbitrary($crate::units::def::Units::new(
+                    $crate::complex::def::Complex::new(
+                        $crate::float::arbitrary::BigFloat::pi(r),
+                        $crate::float::arbitrary::BigFloat::new_prec(i),
+                    ),
+                ))
+            }
+            $crate::number::def::ComplexType::F128 => $crate::number::def::ComplexElement::F128(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f128::consts::PI)),
+            ),
+            $crate::number::def::ComplexType::F64 => $crate::number::def::ComplexElement::F64(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f64::consts::PI)),
+            ),
+            $crate::number::def::ComplexType::F32 => $crate::number::def::ComplexElement::F32(
+                $crate::units::def::Units::new($crate::complex::def::Complex::real(std::f32::consts::PI)),
+            ),
+        }
+    };
     ($ty:expr, $re:literal) => {
         match $ty {
             $crate::number::def::ComplexType::Arbitrary(r, i) => {
