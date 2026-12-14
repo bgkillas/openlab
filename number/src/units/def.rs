@@ -1,3 +1,4 @@
+use crate::complex::def::Complex;
 use core::array;
 use core::simd::Simd;
 use malachite::base::num::arithmetic::traits::Pow;
@@ -12,6 +13,14 @@ impl<T> Units<T> {
         Self {
             number,
             units: SimdUnits::default(),
+        }
+    }
+}
+impl<T> Units<Complex<T>> {
+    pub fn swap(self) -> Self {
+        Self {
+            number: self.number.swap(),
+            units: self.units,
         }
     }
 }

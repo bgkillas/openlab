@@ -10,4 +10,13 @@ impl ComplexElement {
             Self::F32(a) => Self::F32(a.pow(pow)),
         }
     }
+    #[must_use]
+    pub fn swap(self) -> Self {
+        match self {
+            Self::Arbitrary(a) => Self::Arbitrary(a.swap()),
+            Self::F128(a) => Self::F128(a.swap()),
+            Self::F64(a) => Self::F64(a.swap()),
+            Self::F32(a) => Self::F32(a.swap()),
+        }
+    }
 }

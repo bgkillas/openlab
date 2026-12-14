@@ -14,29 +14,23 @@ impl BigFloat {
     pub fn is_sign_positive(&self) -> bool {
         self.float.is_sign_positive()
     }
+    pub fn phi(prec: u64) -> Self {
+        Self::new(BigExponentFloat::phi_prec(prec).0, prec)
+    }
     pub fn e(prec: u64) -> Self {
-        Self {
-            float: BigExponentFloat::e_prec(prec).0,
-            prec,
-        }
+        Self::new(BigExponentFloat::e_prec(prec).0, prec)
+    }
+    pub fn tau(prec: u64) -> Self {
+        Self::new(BigExponentFloat::tau_prec(prec).0, prec)
     }
     pub fn pi(prec: u64) -> Self {
-        Self {
-            float: BigExponentFloat::pi_prec(prec).0,
-            prec,
-        }
+        Self::new(BigExponentFloat::pi_prec(prec).0, prec)
     }
     pub fn pi_over_2(prec: u64) -> Self {
-        Self {
-            float: BigExponentFloat::pi_over_2_prec(prec).0,
-            prec,
-        }
+        Self::new(BigExponentFloat::pi_over_2_prec(prec).0, prec)
     }
     pub fn pi_over_4(prec: u64) -> Self {
-        Self {
-            float: BigExponentFloat::pi_over_4_prec(prec).0,
-            prec,
-        }
+        Self::new(BigExponentFloat::pi_over_4_prec(prec).0, prec)
     }
     #[must_use]
     pub fn sqrt(self) -> Self {
@@ -46,6 +40,27 @@ impl BigFloat {
     pub fn atan2(self, other: Self) -> Self {
         self.with_prec(other, |y, x, p| y.atan2_prec(x, p).0)
     }
+    #[must_use]
+    pub fn exp(self) -> Self {
+        self.with_prec_unary(|v, p| v.exp_prec(p).0)
+    }
+    #[must_use]
+    pub fn ln(self) -> Self {
+        self.with_prec_unary(|v, p| v.ln_prec(p).0)
+    }
+    #[must_use]
+    pub fn gamma(self) -> Self {
+        self.with_prec_unary(|v, p| v.gamma_prec(p).0)
+    }
+    #[must_use]
+    pub fn cos(self) -> Self {
+        self.with_prec_unary(|v, p| v.cos_prec(p).0)
+    }
+    #[must_use]
+    pub fn sin(self) -> Self {
+        self.with_prec_unary(|v, p| v.sin_prec(p).0)
+    }
+    #[must_use]
     pub fn sin_cos(self) -> (Self, Self) {
         self.with_prec_unary_tuple(|v, p| {
             let (a, b, _, _) = v.sin_cos_prec(p);
@@ -66,10 +81,7 @@ impl BigFloat {
         Self { float, prec }.with_new_prec()
     }
     pub fn new_prec(prec: u64) -> Self {
-        Self {
-            float: BigExponentFloat::default(),
-            prec,
-        }
+        Self::new(BigExponentFloat::default(), prec)
     }
     pub fn max_prec(&self, other: &Self) -> u64 {
         Self::max_prec_many([self, other])
@@ -110,7 +122,7 @@ impl BigFloat {
         let prec = Self::max_prec_many(vals.each_ref());
         let additional = Self::additional_prec_many(vals.each_ref());
         let float = f(vals.map(|v| v.float), additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     #[must_use]
     pub fn with_prec_ref_many<F, const N: usize>(vals: [&Self; N], f: F) -> Self
@@ -120,7 +132,7 @@ impl BigFloat {
         let prec = Self::max_prec_many(vals);
         let additional = Self::additional_prec_many(vals);
         let float = f(vals.map(|v| &v.float), additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     pub fn with_prec_mut_many<F, const N: usize>(&mut self, vals: [Self; N], f: F)
     where
@@ -157,7 +169,7 @@ impl BigFloat {
         let prec = self.max_prec(rhs);
         let additional = self.additional_prec(rhs);
         let float = f(self.float, &rhs.float, additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     #[must_use]
     pub fn with_prec_ref_ref<F>(&self, rhs: &Self, f: F) -> Self
@@ -174,7 +186,7 @@ impl BigFloat {
         let prec = self.max_prec(&rhs);
         let additional = self.additional_prec(&rhs);
         let float = f(&self.float, rhs.float, additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     pub fn with_prec_mut_ref<F>(&mut self, rhs: &Self, f: F)
     where
@@ -196,7 +208,7 @@ impl BigFloat {
         let prec = self.prec;
         let additional = self.unary_prec();
         let float = f(self.float, additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     #[must_use]
     pub fn with_prec_ref_unary<F>(&self, f: F) -> Self
@@ -206,7 +218,7 @@ impl BigFloat {
         let prec = self.prec;
         let additional = self.unary_prec();
         let float = f(&self.float, additional);
-        Self { float, prec }.with_new_prec()
+        Self::new(float, prec).with_new_prec()
     }
     pub fn with_prec_mut_unary<F>(&mut self, f: F)
     where
@@ -225,8 +237,8 @@ impl BigFloat {
         let additional = self.unary_prec();
         let (a, b) = f(self.float, additional);
         (
-            Self { float: a, prec }.with_new_prec(),
-            Self { float: b, prec }.with_new_prec(),
+            Self::new(a, prec).with_new_prec(),
+            Self::new(b, prec).with_new_prec(),
         )
     }
 }

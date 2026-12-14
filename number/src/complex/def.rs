@@ -7,6 +7,9 @@ impl<T> Complex<T> {
     pub fn new(re: T, im: T) -> Self {
         Self { re, im }
     }
+    pub fn swap(self) -> Self {
+        Self::new(self.im, self.re)
+    }
 }
 impl<T: Default> Complex<T> {
     pub fn real(re: T) -> Self {
